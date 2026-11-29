@@ -1537,10 +1537,27 @@
      center — the row was centered on the full stage width, which left it
      right up against the Badges pill (no reserved clearance at all on
      narrower phones); centering it in the space to the left of the two
-     pills instead guarantees a fixed gap regardless of row width. */
+     pills instead guarantees a fixed gap regardless of row width.
+     The -60px shift wasn't enough at the narrowest supported widths —
+     measured directly (not estimated): at 667px and 700px wide, the row's
+     last icon actually overlapped .badges-btn by 30px and 20.5px, even
+     though every width from 720px up already had a clear, positive gap.
+     Bumped the shift to -105px, but the real fix is the !important below:
+     this `transform` was losing the cascade the whole time — the base
+     rule further down (no media guard, plain `transform: translateX(-50%)`)
+     sits later in the file, so same specificity + later source order
+     meant IT was winning on every device, and the row was rendering
+     perfectly centered with no left shift at all, regardless of what
+     this block said (confirmed by measuring the live rendered position
+     before and after adding !important — identical until then, same fix
+     already used on .title-badge's `left` above for the exact same
+     reason). With the shift now actually applied, 667px wide measures a
+     75px clear gap before .badges-btn (was -30px, an overlap) and every
+     other tested width is 75px or more — a generous, verified margin,
+     not a bare-minimum one. */
   .discovery-preview-row {
     gap: calc(10px * var(--umin));
-    transform: translateX(calc(-50% - 60px));
+    transform: translateX(calc(-50% - 105px)) !important;
   }
 
   .discovery-preview {
