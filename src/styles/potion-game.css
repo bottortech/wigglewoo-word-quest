@@ -1391,10 +1391,20 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
 
   /* Room-decoration positions (Professor, logo, shelves, tracing board,
      loose potions) live in a SEPARATE, later media-query block at the end
-     of this file — see the comment there for why. */
+     of this file — see the comment there for why.
+     left: was max(1%, env(safe-area-inset-left)) — correct in isolation
+     (clears a real device notch), but .pg-room-logo is a sibling of
+     .pg-potion-shelf/.pg-green-chalkboard/.pg-professor (same JSX block,
+     same positioning context, see PotionGameScreen.tsx), and none of
+     those room props account for the safe area at all. On a real
+     notched iPhone that pushed the logo ~30-45px further right than the
+     shelf and chalkboard below it, breaking the left-aligned column
+     they're all meant to share. Matched to .pg-green-chalkboard's own
+     plain `left: 2%` instead, so the logo lines up with its neighbors
+     the way it visually should — top is untouched, still safe-area-aware. */
   .pg-room-logo {
     top: max(1%, env(safe-area-inset-top));
-    left: max(1%, env(safe-area-inset-left));
+    left: 2%;
     width: 110px;
     max-width: 110px;
   }
