@@ -71,10 +71,19 @@ const REACTION_HOLD_MS = 1500;
 // Multi-stroke guidance thresholds (ported from the same tuning used by
 // the Discovery-Room first-visit trace prototype): hop is more lenient
 // than done so the kid sees the next stroke's hint while still tying off
-// the current one, but success requires each stroke to be nearly fully
+// the current one, but success requires each stroke to be mostly
 // covered before the letter counts as finished.
+// STROKE_DONE_COVERAGE was 0.95 — in practice this meant EVERY stroke of
+// a multi-stroke letter (m, n, h, k, t, f, i, j) had to be almost
+// perfectly traced, since one short stroke (a crossbar, a dot, a serif
+// tail) only gets a handful of the validator's 60 waypoints, so a
+// single miss there could fail that stroke's own coverage check even
+// though the rest of the letter was traced well. Lowered to 0.75 so a
+// solidly-traced stroke with a little wobble or a cut corner still
+// passes, instead of requiring near-pixel-perfect precision from a
+// young child's finger on glass.
 const STROKE_HOP_COVERAGE = 0.7;
-const STROKE_DONE_COVERAGE = 0.95;
+const STROKE_DONE_COVERAGE = 0.75;
 
 // Demo playback pacing — slow enough for a young kid to visually track
 // the dot, capped so a long, curvy single-stroke letter (s, g, e) doesn't
@@ -188,11 +197,16 @@ const TraceMoment: React.FC<TraceMomentProps> = ({
   // (coverageThreshold: 2 is unreachable) — success is instead driven by
   // the per-stroke gate effect below, which requires EVERY stroke to be
   // covered rather than letting one long sub-path alone trip it.
+  // hitRadius widened from the validator's default (5, tuned for a
+  // stylus-precision single-stroke trace) to 7 — a more forgiving touch
+  // target for a young child's fingertip, especially on curves and
+  // corners where the finger naturally deviates more from the guide.
   const validator = useTraceValidator({
     pathRef,
     svgRef,
     onSuccess: () => {},
     coverageThreshold: 2,
+    hitRadius: 7,
   });
 
   useEffect(() => {
