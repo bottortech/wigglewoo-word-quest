@@ -1507,9 +1507,19 @@
      the 932×430 reference (--umin < 1) the discovery row shrinks but these
      pills don't — closing the gap between them and causing an overlap on
      narrower devices (e.g. iPhone SE-class widths) even though there's
-     clearance on larger phones. Shrinking both pills here removes that risk
-     across the board. Not yet visually verified on a real device — may need
-     a follow-up pass on exact spacing once someone can look at it. */
+     clearance on larger phones.
+     This block's padding/font-size/gap for both pills (and .badges-btn's
+     `right`) are dead code — they lose the cascade to the base rules
+     further down the file (same properties, same specificity, but THIS
+     block sits earlier in the file than the base rule, so the base rule
+     wins; same bug already found and fixed elsewhere in this file, where
+     !important was the fix). Left as-is rather than deleted, to keep the
+     diff minimal, but don't trust these values — both pills actually
+     render at full base size on phone. The real, working fix for the
+     narrow-width overlap this was meant to prevent lives in a width-
+     scoped block further down (see "667 PHONE ONLY"), positioned AFTER
+     the base rule so it genuinely wins, the same way the existing
+     "740 PHONE ONLY"/"852 PHONE ONLY" blocks already do. */
   .for-parents-btn {
     padding: 4px 10px 4px 8px;
     gap: 4px;
@@ -1532,32 +1542,21 @@
   }
 
   /* Discovery room shelf: trim the upper clamp bound a bit for extra
-     clearance from the pills above on this breakpoint (belt-and-suspenders
-     alongside shrinking the pills themselves). Also shifted left off dead-
-     center — the row was centered on the full stage width, which left it
-     right up against the Badges pill (no reserved clearance at all on
-     narrower phones); centering it in the space to the left of the two
-     pills instead guarantees a fixed gap regardless of row width.
-     The -60px shift wasn't enough at the narrowest supported widths —
-     measured directly (not estimated): at 667px and 700px wide, the row's
-     last icon actually overlapped .badges-btn by 30px and 20.5px, even
-     though every width from 720px up already had a clear, positive gap.
-     Bumped the shift to -105px, but the real fix is the !important below:
-     this `transform` was losing the cascade the whole time — the base
-     rule further down (no media guard, plain `transform: translateX(-50%)`)
-     sits later in the file, so same specificity + later source order
-     meant IT was winning on every device, and the row was rendering
-     perfectly centered with no left shift at all, regardless of what
-     this block said (confirmed by measuring the live rendered position
-     before and after adding !important — identical until then, same fix
-     already used on .title-badge's `left` above for the exact same
-     reason). With the shift now actually applied, 667px wide measures a
-     75px clear gap before .badges-btn (was -30px, an overlap) and every
-     other tested width is 75px or more — a generous, verified margin,
-     not a bare-minimum one. */
+     clearance from the pills above on this breakpoint. Position is
+     deliberately NOT touched here — no `transform` override. There used
+     to be an attempted "-60px" left-shift on this rule, but it was
+     silently losing the cascade to the later, unguarded base rule
+     (same property, same specificity, later source order — the same bug
+     fixed with !important on .title-badge/.trophy-showcase/
+     .wardrobe-map-btn elsewhere in this file), so in practice the row
+     has always rendered plain-centered (`translateX(-50%)`, the base
+     rule's own value) on every real device. That's the row's actual,
+     long-standing on-screen position — left exactly as is. The
+     clearance problem (it was overlapping .badges-btn at the narrowest
+     supported widths, 667-700px) is fixed on .badges-btn's side instead,
+     below — shrinking it, not moving the row. */
   .discovery-preview-row {
     gap: calc(10px * var(--umin));
-    transform: translateX(calc(-50% - 105px)) !important;
   }
 
   .discovery-preview {
@@ -2981,6 +2980,33 @@
 @media (max-height: 500px) {
   .trophy-showcase {
     margin-top: calc(14.45vw + 32.22px);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   SE-CLASS PHONE ONLY (max-height:500px, up to 719px wide) —
+   .badges-btn overlapping .discovery-preview-row.
+   Measured directly (not estimated): at the narrowest supported width
+   (667px), the base-sized pill (~90px wide) left .discovery-preview-row
+   overlapping it by 30px (700px wide: 20.5px). From 720px up, the base
+   size already clears it (the "740 PHONE ONLY" block below shrinks
+   .badges-btn further for a different reason — gap to .map-window's
+   edge — not because of this overlap).
+   Same approach as "740 PHONE ONLY" below: shrink only (padding/gap/
+   font), never reposition via `right` — that keeps this pill's distance
+   from .for-parents-btn exactly where it already safely was (~8px),
+   and keeps .discovery-preview-row itself completely untouched (it
+   must never move — see that rule's own comment). Shrunk to ~50px wide,
+   this clears .discovery-preview-row by ~10px at 667px instead of
+   overlapping by 30px, verified at both 667px and 700px. */
+@media (max-height: 500px) and (max-width: 719px) {
+  .badges-btn {
+    padding: 2px 5px 2px 4px;
+    gap: 1px;
+    font-size: 8px;
+  }
+  .badges-btn__star {
+    font-size: 10px;
   }
 }
 
