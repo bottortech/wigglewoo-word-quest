@@ -1468,7 +1468,7 @@
     bottom: 13%;
   }
 
-  /* Logo: landscape size. left/top use max() against the safe-area inset so the
+  /* Logo: landscape size. left uses max() against the safe-area inset so the
      badge never renders under the sensor-housing cutout on either landscape edge.
      Previously shrunk hard to 46px because .map-window's left inset was
      narrowed to 9% at the time — that inset is back to the tablet's 16% now
@@ -1483,10 +1483,22 @@
      same value as .wardrobe-map-btn's own base `left` (its position was
      never touched here — see .wardrobe-map-btn below) and
      .trophy-showcase's `left` below, so all three sit on one shared
-     center column instead of three different ones. */
+     center column instead of three different ones.
+     top/bottom: anchored from the bottom now, not the top — stacked directly
+     above .trophy-showcase, which is itself stacked directly above
+     .wardrobe-map-btn (see that rule's comment for the exact math). This
+     groups logo+trophy+wardrobe into one bottom-aligned cluster instead of
+     spreading them top-to-bottom down the left edge; .wardrobe-map-btn's own
+     position is untouched throughout. `top: auto` clears game.css's base
+     `top` so `bottom` actually takes effect instead of stretching the box.
+     No env(safe-area-inset-bottom) term here — .wardrobe-map-btn's own
+     `bottom: 4px` (unchanged, see below) doesn't account for it either, so
+     adding it only here would break the shared bottom alignment instead of
+     protecting it. */
   .title-badge {
     max-width: calc(13vw - 10px);
-    top: max(0.5%, env(safe-area-inset-top));
+    top: auto;
+    bottom: calc(72px + 180px * var(--u, 1));
     left: max(calc(-3.5vw + 40px), env(safe-area-inset-left)) !important;
   }
 
@@ -1536,25 +1548,22 @@
     height: clamp(40px, calc(56px * var(--umin)), 56px);
   }
 
-  /* Trophy showcase: below logo. Was centered flush against the left
-     screen edge (its old center was only ~5–11px in, well under half its
-     real rendered width), reported as sitting right against the edge.
-     Moved to the same shared center column as .title-badge and
-     .wardrobe-map-btn — calc(3% + 35px), identical to
-     .wardrobe-map-btn's own unchanged base `left` — which both
-     re-centers it in its own spot and clears it from the edge.
-     Correction: the .trophy-showcase__container/__spotlight/__pedestal/
-     __plaque/__title rules that used to be here never did anything —
-     this screen's real trophy visual is <GlassDisplayCase> (rendered as
-     .glass-display / .glass-display__case etc., styled in
-     trophy-showcase.css, already sized responsively via its own --u
-     scaling through the size="medium" prop), not those __* names, which
-     belong to a separate, unused TrophyShowcase.tsx component. Nothing
-     needed resizing here at all — .glass-display--medium already comes
-     out small enough on every tested phone width to clear the map on
-     its own; only this wrapper's position needed fixing. */
+  /* Trophy showcase: now stacked directly above .wardrobe-map-btn instead
+     of hanging below the logo — logo, trophy case, and wardrobe button are
+     one bottom-aligned cluster (see .title-badge above and .wardrobe-map-btn
+     below). `top: auto` clears the base rule's `top: 2%` (and its
+     `margin-top: 250px`, reset to 0 here) so `bottom` actually takes effect.
+     bottom math: .wardrobe-map-btn's own unchanged `bottom: 4px` + its own
+     unchanged height (`calc(50px + 24px * var(--u,1))`) + a 10px gap —
+     i.e. this box's bottom edge sits 10px above the wardrobe button's top
+     edge, whatever --u (the shared runtime scale factor set by Stage.tsx)
+     currently is.
+     left: unchanged from the previous pass — same shared center column as
+     .title-badge and .wardrobe-map-btn, still safe-area-aware. */
   .trophy-showcase {
-    margin-top: 163px;
+    top: auto;
+    margin-top: 0;
+    bottom: calc(4px + 50px + 24px * var(--u, 1) + 10px);
     left: max(calc(3% + 35px), calc(env(safe-area-inset-left) + 6.5vw - 5px));
   }
 
