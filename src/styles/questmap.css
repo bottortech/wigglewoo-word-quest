@@ -1593,9 +1593,17 @@
      .trophy-showcase above, before this fix) stayed put, breaking the
      alignment on real hardware (not reproducible in a simulator with no
      notch to simulate). Mirroring the same max() so all three move
-     together regardless of safe-area width. */
+     together regardless of safe-area width.
+     !important: confirmed on a real iPhone 15 Pro screenshot this was
+     losing the cascade to the base rule below (line ~1770, same
+     `left: calc(3% + 35px)`, no env term) — same specificity, later
+     source order, so the base rule was winning and this button stayed
+     ~46pt left of where .title-badge/.trophy-showcase actually render on
+     a device with a real safe-area-inset-left. Same root cause already
+     hit twice elsewhere in this file (.title-badge's own `left`, and
+     .discovery-preview-row's `transform`), same fix. */
   .wardrobe-map-btn {
-    left: max(calc(3% + 35px), calc(env(safe-area-inset-left) + 6.5vw - 5px));
+    left: max(calc(3% + 35px), calc(env(safe-area-inset-left) + 6.5vw - 5px)) !important;
   }
 
   /* Right panel: visible with full labels.
