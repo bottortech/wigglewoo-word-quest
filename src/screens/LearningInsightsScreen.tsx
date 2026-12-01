@@ -83,6 +83,13 @@ const LearningInsightsScreen: React.FC<LearningInsightsScreenProps> = ({ onClose
       <div className="insights-header">
         <button className="insights-header__back" onClick={onClose}>← Back</button>
         <h1 className="insights-header__title">Parent Dashboard</h1>
+        {/* Build stamp — the exact commit baked into this bundle at build
+            time (see vite.config.ts). The one reliable way to confirm a
+            fix actually shipped in the build you're holding, instead of
+            trusting that it was committed/pushed/built/installed correctly. */}
+        <span className="insights-header__build" aria-hidden="true">
+          Build {__GIT_COMMIT__} · {__BUILD_DATE__}
+        </span>
       </div>
 
       {/* Tabs */}

@@ -149,6 +149,14 @@
   font-weight: 500;
 }
 
+.insights-header__build {
+  font-size: 10px;
+  color: #6b7a8d;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* Body fills remaining space */
 .insights-body {
   flex: 1;
