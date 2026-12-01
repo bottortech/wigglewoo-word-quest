@@ -926,13 +926,6 @@ const PotionGameScreen: React.FC<PotionGameScreenProps> = ({
         </button>
       )}
 
-      {/* ── Hanging light — centered at top of lab scene ── */}
-      <img
-        src="/assets/hanging-light.png"
-        alt=""
-        className="pg-hanging-light"
-        draggable={false}
-      />
 
       {/* ── Room decorations (tablet only) — original structure, nested
           inside the canvas exactly as before this fix. On phone these

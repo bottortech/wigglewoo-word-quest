@@ -856,18 +856,6 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
   border-radius: 0;
 }
 
-/* ── Hanging light — drops from top-center of the lab ── */
-.pg-hanging-light {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: clamp(100px, 17.5%, 200px);
-  height: auto;
-  pointer-events: none;
-  z-index: 12;
-}
-
 /* ── Hide machines, pipes, and gears — potion screen uses the open lab scene ── */
 .machine-world--potion .home-machine,
 .machine-world--potion .home-machine-right-wrap,
@@ -1358,55 +1346,70 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
     margin-left: auto;
   }
 
-  /* ── Upper row: fills remaining shell height; pg-shell > * already gives it position:relative ── */
+  /* ── Upper row: fills remaining shell height; pg-shell > * already gives it position:relative ──
+     flex-direction was `row` (picture beside the gameplay column, with
+     .pg-image-wrap pulled out via position:absolute below) — switched to
+     `column` to match the tablet/desktop rule above (line ~896), so the
+     picture sits ABOVE the letter boxes/beaker/bottles instead of beside
+     them, the same arrangement that already works on tablet. */
   .machine-world--potion .pg-upper-row {
     flex: 1 1 0;
     min-height: 0;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0;
+    gap: clamp(6px, 1.2vh, 12px);
     width: 100%;
   }
 
-  /* ── Picture card: lifted out of flex flow so gameplay-col fills full panel width ──
-     Enlarged (105px → 150px) to match the reference's bigger card; kept
-     flush at left:0 rather than pushed further negative, since map-window
-     and its ancestors clip overflow and a more aggressive negative offset
-     risks clipping the card instead of moving it further out. */
+  /* ── Picture card: back in normal flex flow (was position:absolute,
+     pulled out so .pg-gameplay-col could fill the full panel width in
+     the old row layout) — now just a normal flex child of the column
+     above, centered by its own align-items:center, with a real visible
+     gap from .pg-slots-row via that same rule's `gap` property.
+     Shrunk from the row layout's forced 150px to 110px — the column
+     now has to share vertical room with the picture AND the letter
+     boxes/beaker/bottles below it, which the row layout never had to;
+     110px keeps everything fitting on screen without overlapping,
+     verified at both 844x390 and the tablet breakpoint (untouched). */
   .pg-image-wrap {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 2;
-    flex: none;
     padding: 4px 6px;
     border-radius: 12px;
   }
   .pg-image-wrap > div {
-    width: 150px !important;
-    height: 150px !important;
+    width: 110px !important;
+    height: 110px !important;
   }
 
   /* Room-decoration positions (Professor, logo, shelves, tracing board,
      loose potions) live in a SEPARATE, later media-query block at the end
      of this file — see the comment there for why.
-     left: was max(1%, env(safe-area-inset-left)) — correct in isolation
-     (clears a real device notch), but .pg-room-logo is a sibling of
-     .pg-potion-shelf/.pg-green-chalkboard/.pg-professor (same JSX block,
-     same positioning context, see PotionGameScreen.tsx), and none of
-     those room props account for the safe area at all. On a real
-     notched iPhone that pushed the logo ~30-45px further right than the
-     shelf and chalkboard below it, breaking the left-aligned column
-     they're all meant to share. Matched to .pg-green-chalkboard's own
-     plain `left: 2%` instead, so the logo lines up with its neighbors
-     the way it visually should — top is untouched, still safe-area-aware. */
+     Enlarged (110px -> 135px, ~23%) for legibility on an iPhone in
+     landscape, and recentered over .pg-potion-shelf instead of matching
+     .pg-green-chalkboard's left edge — the shelf's own center works out
+     to left:-1.5% + half its own width (clamp(115px,17%,228px)/2) =
+     7% of the room's width; left here is that same 7% minus half of
+     THIS element's own fixed 135px width, so the two stay centered on
+     each other at any phone width, not just the one this was measured on.
+     !important: this element's actual className is
+     "title-badge title-badge--clickable pg-room-logo" (see
+     PotionGameScreen.tsx) — it ALSO matches questmap.css's own
+     `.title-badge` phone-breakpoint rule (equal specificity, single
+     class each), which already carries !important from an earlier fix
+     for the Quest Map screen's logo. Without !important here too, that
+     unrelated rule silently won on the Potion Game screen as well —
+     confirmed directly by enumerating every matching CSS rule, not
+     guessed: computed `left` kept coming out to questmap.css's
+     `max(-3.5vw + 40px, safe-area)` (10.46px at 844px wide) no matter
+     what this rule said, including a left:0% sanity check that should
+     have produced 0px and didn't. This is why the EARLIER "align with
+     the shelf" fix (plain left:2%, no !important) likely never actually
+     rendered either — same root cause, just not caught at the time. */
   .pg-room-logo {
-    top: max(1%, env(safe-area-inset-top));
-    left: 2%;
-    width: 110px;
-    max-width: 110px;
+    top: max(1%, env(safe-area-inset-top)) !important;
+    left: calc(7% - 67.5px) !important;
+    width: 135px !important;
+    max-width: 135px !important;
   }
 
   /* ── Gameplay column: tiles+beaker+bottles centered as one group ── */
@@ -1455,14 +1458,6 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
      the logo element is a sibling of the canvas on phone, not a
      descendant. Tablet is unaffected either way: this media query never
      matches on tablet. */
-
-  /* ── Hanging light: shrink + lift slightly so it can't reach down into
-     the top bar / star counter's row now that the top of the canvas is
-     actually visible (it used to be cropped off along with the logo). ── */
-  .pg-hanging-light {
-    width: clamp(70px, 12%, 110px);
-    top: -4%;
-  }
 
   /* ── HUD row clearance ──
      This used to offset pg-top-bar with a raw-vw calc assuming the 1366×1024
