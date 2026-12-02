@@ -684,7 +684,10 @@ const PotionGameScreen: React.FC<PotionGameScreenProps> = ({
   // =============================================
   return (
     <div className="pg-bg-fill">
-    <div ref={sceneRef} className="machine-world machine-world--potion">
+    <div
+      ref={sceneRef}
+      className={`machine-world machine-world--potion${step === "trace-prep" ? " pg-trace-active" : ""}`}
+    >
       <div className="map-window">
         <div className="game-shell-panel" />
 

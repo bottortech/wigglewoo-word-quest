@@ -1028,6 +1028,34 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
   mask-image:         radial-gradient(ellipse 62% 58% at 50% 50%, transparent 35%, black 85%);
 }
 
+/* ── Trace-prep layer-order fix (phone only, harmless on tablet) ──
+   On phone, the room decorations (desk potions, book/potion shelves,
+   Professor, logo) render as TRUE SIBLINGS of this scaled canvas against
+   the unscaled .pg-bg-fill room (see the "Room decorations (phone only)"
+   comment in PotionGameScreen.tsx) and carry their own positive z-index
+   (.pg-desk-potion: 12, .pg-green-chalkboard: 15, etc.) so they can sit
+   in front of the letterboxed canvas edge.
+   This canvas (.machine-world--potion) is scaled via a `transform`
+   (--potion-scale), which — per CSS stacking rules — makes it establish
+   its own stacking context. Because it has no z-index of its own
+   (z-index:auto), the WHOLE canvas — including TraceMoment's internal
+   z-index:50 chalkboard panel — is placed in the z-index:auto tier of
+   its parent's stacking order, which sits BELOW every sibling that has a
+   positive z-index, regardless of DOM order. During trace-prep the
+   TraceMoment panel expands to ~72% of the scene and its bottom-right
+   corner reaches into the desk-potions cluster, so without this fix the
+   potions visibly float in front of the chalkboard's wooden frame.
+   Giving the canvas its own z-index — only while trace-prep is active —
+   moves it out of the auto tier and above those siblings (15 is the
+   highest of them), so the chalkboard/TraceMoment becomes the true
+   foreground surface and the potions it overlaps are naturally covered,
+   without moving the potions or touching normal build-step layering
+   (tablet nests these same decorations INSIDE the canvas already, so
+   this rule has no effect there). */
+.machine-world--potion.pg-trace-active {
+  z-index: 25;
+}
+
 /* ── Green Teaching Chalkboard — TraceMoment during trace-prep ──
    Panel is styled and positioned to match the green-chalk-board.png asset:
    portrait orientation, warm oak wooden frame, muted green slate surface,
@@ -1131,24 +1159,42 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
   padding: clamp(6px, 1vmin, 10px) clamp(8px, 1.4vmin, 16px) clamp(8px, 1.2vmin, 12px);
 }
 
-/* Chalk-white instruction text — softer glow, more hand-written feel */
+/* Chalk-white instruction text — fully opaque with a stronger dark
+   outline-shadow (raised from 0.90 opacity / a faint 0.18-alpha glow) so
+   it reads clearly against the mid-tone green slate, which is lighter
+   than the near-black backdrop these colors were originally tuned for. */
 .machine-world--potion .trace-moment__prompt {
-  color: rgba(238, 232, 215, 0.90);
+  color: #f5f1e4;
   text-shadow:
-    0 0 4px rgba(255, 255, 255, 0.18),
-    0 1px 2px rgba(0, 0, 0, 0.60);
+    0 0 5px rgba(255, 255, 255, 0.35),
+    0 1px 3px rgba(0, 0, 0, 0.85),
+    0 0 8px rgba(0, 0, 0, 0.55);
   font-size: clamp(15px, 2.8vmin, 23px);
   letter-spacing: 0.07em;
 }
 
-/* Caption (e.g. "for BOX") — warm chalk yellow, no space-glow */
+/* Caption (e.g. "for BOX") — warm chalk yellow, fully opaque with a
+   stronger dark outline so it doesn't wash out against the green slate. */
 .machine-world--potion .trace-moment__caption {
-  color: rgba(240, 215, 130, 0.86);
+  color: #ffdf8a;
   text-shadow:
-    0 0 3px rgba(240, 215, 100, 0.18),
-    0 1px 2px rgba(0, 0, 0, 0.62);
+    0 0 4px rgba(255, 220, 130, 0.35),
+    0 1px 3px rgba(0, 0, 0, 0.85),
+    0 0 8px rgba(0, 0, 0, 0.55);
   font-size: clamp(13px, 2.2vmin, 18px);
   letter-spacing: 0.10em;
+}
+
+/* Phase hint ("Watch first!" / "Your turn!" / "Great job!") — same
+   fully-opaque chalk treatment as the prompt/caption above it; previously
+   unstyled here, it fell back to the base sci-fi blue glow, which read
+   faint against the green slate. */
+.machine-world--potion .trace-moment__phase-hint {
+  color: #eaf6ff;
+  text-shadow:
+    0 0 5px rgba(170, 220, 255, 0.35),
+    0 1px 3px rgba(0, 0, 0, 0.85),
+    0 0 8px rgba(0, 0, 0, 0.55);
 }
 
 /* Word prop image — not rendered in potion context (no dimSrc/activeSrc passed),
@@ -1162,6 +1208,21 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
    letter. Match the slate color so the letter still looks hollow correctly. */
 .machine-world--potion .trace-moment__letter-body-inner {
   stroke: #3a5438;
+}
+
+/* Letter outline + direction guide — bolder and fully opaque (up from the
+   base 0.95/0.85 alpha) with a stronger drop-shadow, so the traceable
+   letter stands out clearly against the green slate instead of blending
+   into it at a glance. */
+.machine-world--potion .trace-moment__letter-body-outer {
+  stroke: #ffffff;
+  stroke-width: 19;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6));
+}
+
+.machine-world--potion .trace-moment__path-guide {
+  stroke: rgba(255, 255, 255, 0.95);
+  stroke-width: 2.6;
 }
 
 /* SVG: force square so the letter fills the slate instead of floating
