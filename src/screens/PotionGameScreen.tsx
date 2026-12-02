@@ -679,15 +679,43 @@ const PotionGameScreen: React.FC<PotionGameScreenProps> = ({
       </>
     );
 
+  // ── Green Teaching Chalkboard content (TraceMoment + its voluntary-
+  //    practice back button) — computed once so both possible mount
+  //    points below render identical children. Tablet nests this INSIDE
+  //    the scaled 1366×1024 canvas (unchanged, original structure).
+  //    Phone instead renders it as a sibling of the canvas (isCompact,
+  //    further down) so the dimmed vignette and chalkboard panel can
+  //    fill the real device viewport edge-to-edge instead of being
+  //    boxed into the canvas's own letterboxed, fixed-aspect-ratio
+  //    bounds — the same "siblings of the canvas" pattern already used
+  //    for overlayZoneChildren and the room-decoration props below. */
+  const chalkboardChildren = step === "trace-prep" && traceSequence.length > 0 && (
+    <>
+      <TraceMoment
+        key={`${currentWord.word}-${traceSeqIndex}`}
+        letter={traceSequence[traceSeqIndex] ?? traceSequence[0]}
+        caption={`for ${currentWord.word.toUpperCase()}`}
+        onComplete={handleTraceStepComplete}
+        onSkip={handleTracePrepComplete}
+      />
+      {isPracticeTrace && (
+        <button
+          className="pg-trace-back-btn"
+          onClick={handleTracePrepComplete}
+          aria-label="Go back to game"
+        >
+          ✕
+        </button>
+      )}
+    </>
+  );
+
   // =============================================
   // JSX
   // =============================================
   return (
     <div className="pg-bg-fill">
-    <div
-      ref={sceneRef}
-      className={`machine-world machine-world--potion${step === "trace-prep" ? " pg-trace-active" : ""}`}
-    >
+    <div ref={sceneRef} className="machine-world machine-world--potion">
       <div className="map-window">
         <div className="game-shell-panel" />
 
@@ -907,28 +935,10 @@ const PotionGameScreen: React.FC<PotionGameScreenProps> = ({
         <div className="pg-overlay-zone">{overlayZoneChildren}</div>
       )}
 
-      {/* ── Green Teaching Chalkboard — TraceMoment renders on the expanded desk easel during trace-prep ── */}
-      {step === "trace-prep" && traceSequence.length > 0 && (
-        <TraceMoment
-          key={`${currentWord.word}-${traceSeqIndex}`}
-          letter={traceSequence[traceSeqIndex] ?? traceSequence[0]}
-          caption={`for ${currentWord.word.toUpperCase()}`}
-          onComplete={handleTraceStepComplete}
-          onSkip={handleTracePrepComplete}
-        />
-      )}
-
-      {/* ── Practice trace back button — only shown when trace was opened voluntarily ── */}
-      {step === "trace-prep" && isPracticeTrace && (
-        <button
-          className="pg-trace-back-btn"
-          onClick={handleTracePrepComplete}
-          aria-label="Go back to game"
-        >
-          ✕
-        </button>
-      )}
-
+      {/* ── Green Teaching Chalkboard — TraceMoment renders on the expanded desk easel during trace-prep (tablet) ──
+          On phone this same content renders instead as a sibling of the canvas,
+          further down (isCompact) — see chalkboardChildren above for why. */}
+      {!isCompact && chalkboardChildren}
 
       {/* ── Room decorations (tablet only) — original structure, nested
           inside the canvas exactly as before this fix. On phone these
@@ -1093,6 +1103,26 @@ const PotionGameScreen: React.FC<PotionGameScreenProps> = ({
       {isCompact && overlayZoneChildren && (
         <div className="pg-overlay-zone pg-overlay-zone--phone">{overlayZoneChildren}</div>
       )}
+
+      {/* ── Green Teaching Chalkboard (phone) — same content as the tablet
+          version above (chalkboardChildren), but as a sibling of the
+          canvas instead of a descendant. The canvas is a fixed
+          1366×1024 design surface, uniformly scaled down to fit the
+          viewport (contain-fit) — on any phone, which is far wider than
+          that 4:3 reference, this leaves it narrower than the real
+          screen. Nested inside it, TraceMoment's dimmed vignette and
+          chalkboard panel were confined to that narrower box too,
+          looking like a smaller, square-ish scene with untouched blue
+          room visible on both sides, instead of filling the real
+          landscape viewport edge-to-edge. Rendered here instead,
+          .trace-moment's own position:absolute;inset:0 (trace-moment.css)
+          resolves against .pg-bg-fill — the true full-viewport layer —
+          so the vignette and chalkboard panel scale to the real screen.
+          The potion-game chalkboard styling (green slate, wooden frame,
+          chalk text) still applies: the CSS rules target `.pg-bg-fill
+          .trace-moment …`, which matches here exactly as it does nested
+          inside the canvas above. ── */}
+      {isCompact && chalkboardChildren}
     </div>
   );
 };

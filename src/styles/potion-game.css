@@ -1028,49 +1028,31 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
   mask-image:         radial-gradient(ellipse 62% 58% at 50% 50%, transparent 35%, black 85%);
 }
 
-/* ── Trace-prep layer-order fix (phone only, harmless on tablet) ──
-   On phone, the room decorations (desk potions, book/potion shelves,
-   Professor, logo) render as TRUE SIBLINGS of this scaled canvas against
-   the unscaled .pg-bg-fill room (see the "Room decorations (phone only)"
-   comment in PotionGameScreen.tsx) and carry their own positive z-index
-   (.pg-desk-potion: 12, .pg-green-chalkboard: 15, etc.) so they can sit
-   in front of the letterboxed canvas edge.
-   This canvas (.machine-world--potion) is scaled via a `transform`
-   (--potion-scale), which — per CSS stacking rules — makes it establish
-   its own stacking context. Because it has no z-index of its own
-   (z-index:auto), the WHOLE canvas — including TraceMoment's internal
-   z-index:50 chalkboard panel — is placed in the z-index:auto tier of
-   its parent's stacking order, which sits BELOW every sibling that has a
-   positive z-index, regardless of DOM order. During trace-prep the
-   TraceMoment panel expands to ~72% of the scene and its bottom-right
-   corner reaches into the desk-potions cluster, so without this fix the
-   potions visibly float in front of the chalkboard's wooden frame.
-   Giving the canvas its own z-index — only while trace-prep is active —
-   moves it out of the auto tier and above those siblings (15 is the
-   highest of them), so the chalkboard/TraceMoment becomes the true
-   foreground surface and the potions it overlaps are naturally covered,
-   without moving the potions or touching normal build-step layering
-   (tablet nests these same decorations INSIDE the canvas already, so
-   this rule has no effect there). */
-.machine-world--potion.pg-trace-active {
-  z-index: 25;
-}
-
 /* ── Green Teaching Chalkboard — TraceMoment during trace-prep ──
    Panel is styled and positioned to match the green-chalk-board.png asset:
    portrait orientation, warm oak wooden frame, muted green slate surface,
    thicker bottom edge to echo the stand/ledge in the image.
    The vignette is shifted to spotlight the left side where the board lives.
-   The prop image fades out (--active opacity:0) so the panel IS the visual board. */
+   The prop image fades out (--active opacity:0) so the panel IS the visual board.
+
+   Scoped to `.pg-bg-fill` (the Potion Game's own top-level wrapper) rather
+   than `.machine-world--potion` (the scaled 1366×1024 canvas) because
+   TraceMoment mounts in two different places depending on layout — see
+   chalkboardChildren in PotionGameScreen.tsx: nested inside the canvas on
+   tablet (original structure), or as a sibling of it on phone, so the
+   vignette/panel can fill the real device viewport edge-to-edge instead
+   of being boxed into the canvas's own letterboxed bounds. `.pg-bg-fill`
+   is an ancestor of `.trace-moment` in both cases, so this one rule set
+   covers both mount points identically. */
 
 /* Spotlight the left-side teaching area instead of center-screen */
-.machine-world--potion .trace-moment__vignette {
+.pg-bg-fill .trace-moment__vignette {
   background:
     radial-gradient(ellipse at 25% 50%, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.78) 60%),
     rgba(0,0,0,0.42);
 }
 
-.machine-world--potion .trace-moment__panel {
+.pg-bg-fill .trace-moment__panel {
   top: auto;
   right: auto;
   bottom: auto;
@@ -1099,7 +1081,7 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
 }
 
 /* Subtle lighting gradient — mimics the slight sheen on the felt slate */
-.machine-world--potion .trace-moment__panel::before {
+.pg-bg-fill .trace-moment__panel::before {
   content: '';
   position: absolute;
   top: 0;
@@ -1117,7 +1099,7 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
 /* Wooden frame — rendered ABOVE all trace-moment content (z-index: 51 within
    trace-moment's stacking context). Hollow interior so the slate and letter show through.
    pointer-events: none so finger touches still reach the trace canvas below. */
-.machine-world--potion .trace-moment::after {
+.pg-bg-fill .trace-moment::after {
   content: '';
   position: absolute;
   /* Kept identical to .trace-moment__panel above so the frame wraps it. */
@@ -1140,8 +1122,8 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
 }
 
 /* Ensure header and stage sit above the ::before pseudo-element */
-.machine-world--potion .trace-moment__header,
-.machine-world--potion .trace-moment__stage {
+.pg-bg-fill .trace-moment__header,
+.pg-bg-fill .trace-moment__stage {
   position: relative;
   z-index: 1;
 }
@@ -1149,7 +1131,7 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
 /* Header: chalk-on-board style — clear the sci-fi pill and show plain chalk text.
    !important is needed because bundle order can let trace-moment.css win the cascade
    for same-specificity properties despite our selector having higher specificity. */
-.machine-world--potion .trace-moment__header {
+.pg-bg-fill .trace-moment__header {
   background: transparent !important;
   border: none !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -1163,7 +1145,7 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
    outline-shadow (raised from 0.90 opacity / a faint 0.18-alpha glow) so
    it reads clearly against the mid-tone green slate, which is lighter
    than the near-black backdrop these colors were originally tuned for. */
-.machine-world--potion .trace-moment__prompt {
+.pg-bg-fill .trace-moment__prompt {
   color: #f5f1e4;
   text-shadow:
     0 0 5px rgba(255, 255, 255, 0.35),
@@ -1175,7 +1157,7 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
 
 /* Caption (e.g. "for BOX") — warm chalk yellow, fully opaque with a
    stronger dark outline so it doesn't wash out against the green slate. */
-.machine-world--potion .trace-moment__caption {
+.pg-bg-fill .trace-moment__caption {
   color: #ffdf8a;
   text-shadow:
     0 0 4px rgba(255, 220, 130, 0.35),
@@ -1189,7 +1171,7 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
    fully-opaque chalk treatment as the prompt/caption above it; previously
    unstyled here, it fell back to the base sci-fi blue glow, which read
    faint against the green slate. */
-.machine-world--potion .trace-moment__phase-hint {
+.pg-bg-fill .trace-moment__phase-hint {
   color: #eaf6ff;
   text-shadow:
     0 0 5px rgba(170, 220, 255, 0.35),
@@ -1199,14 +1181,14 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
 
 /* Word prop image — not rendered in potion context (no dimSrc/activeSrc passed),
    but kept hidden as insurance if props are ever added. */
-.machine-world--potion .trace-moment__prop {
+.pg-bg-fill .trace-moment__prop {
   display: none;
 }
 
 /* Letter interior stroke — the inner stroke is #0a0a14 by default to match the
    dark sci-fi background. On green slate it creates a visible dark oval inside the
    letter. Match the slate color so the letter still looks hollow correctly. */
-.machine-world--potion .trace-moment__letter-body-inner {
+.pg-bg-fill .trace-moment__letter-body-inner {
   stroke: #3a5438;
 }
 
@@ -1214,20 +1196,20 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
    base 0.95/0.85 alpha) with a stronger drop-shadow, so the traceable
    letter stands out clearly against the green slate instead of blending
    into it at a glance. */
-.machine-world--potion .trace-moment__letter-body-outer {
+.pg-bg-fill .trace-moment__letter-body-outer {
   stroke: #ffffff;
   stroke-width: 19;
   filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6));
 }
 
-.machine-world--potion .trace-moment__path-guide {
+.pg-bg-fill .trace-moment__path-guide {
   stroke: rgba(255, 255, 255, 0.95);
   stroke-width: 2.6;
 }
 
 /* SVG: force square so the letter fills the slate instead of floating
    in a tall portrait stage (letter is naturally constrained by width) */
-.machine-world--potion .trace-moment__svg {
+.pg-bg-fill .trace-moment__svg {
   /* vmin guarantees a true square without relying on the CSS
      aspect-ratio property, which isn't supported on these tablets'
      WebView (Chrome 81/87, below Chrome 88) — there, `height: auto` +
@@ -1241,17 +1223,21 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
 
 /* Skip button: stays at default position (top-right of machine-world, in the dimmed
    room area). z-index:52 puts it above the trace-moment::after frame (z-index:51). */
-.machine-world--potion .trace-moment__skip {
+.pg-bg-fill .trace-moment__skip {
   z-index: 52;
 }
 
 /* ── Practice trace back button ──
    Shown only for voluntary traces (clicking the green chalkboard during gameplay).
-   Sits above trace-moment (z-index: 50) at the top-right corner of the board panel. */
+   Sits above trace-moment (z-index: 50) at the top-right corner of the board panel.
+   top/right match the panel's own 14% insets (.pg-bg-fill .trace-moment__panel
+   above) so this lands at the panel's actual corner in both of TraceMoment's
+   mount points (nested in the canvas on tablet, a sibling of it on phone) —
+   rather than a one-off percentage tuned for a single container. */
 .pg-trace-back-btn {
   position: absolute;
-  top: calc(9% + 8px);
-  right: calc(52% + 8px);
+  top: calc(14% + 8px);
+  right: calc(14% + 8px);
   z-index: 55;
   width: clamp(28px, 4vmin, 36px);
   height: clamp(28px, 4vmin, 36px);
