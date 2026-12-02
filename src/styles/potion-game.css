@@ -867,6 +867,12 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
   opacity: 0.12;
 }
 
+/* No ceiling light-bulb glow in the Potion Game: theme.css's shared
+   .machine-world::before draws three glowing spots across the top. */
+.machine-world.machine-world--potion::before {
+  display: none;
+}
+
 /* HUD stays readable above the gameplay group */
 .machine-world--potion .pg-top-bar {
   position: relative;
@@ -1366,8 +1372,10 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
   }
 
   /* ── Top bar: HUD row — [Mastery?][⭐ score] … [🔊] ── */
+  /* Height 18px -> 68px to fit the enlarged star counter + speaker below
+     (canvas px; the whole canvas scales ~0.38x on a phone). */
   .pg-top-bar {
-    height: 18px;
+    height: 68px;
     flex-shrink: 0;
     justify-content: flex-start;
     gap: 6px;
@@ -1385,12 +1393,22 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
   /* Star counter: next to mastery badge */
   .pg-progress {
     order: 2;
-    font-size: 11px;
   }
-  /* Speaker: pushed to the far right */
+  /* Doubled (17px -> 34px) so it's readable on a phone. Needs the
+     .machine-world--potion prefix to beat the 17px rule at line ~875. */
+  .machine-world--potion .pg-progress {
+    font-size: 34px;
+  }
+  /* Speaker: pushed to the far right, doubled (34px -> 68px) */
   .pg-speaker-btn {
     order: 3;
     margin-left: auto;
+  }
+  .machine-world--potion .pg-speaker-btn {
+    width: 68px;
+    height: 68px;
+    font-size: 32px;
+    border-width: 2.5px;
   }
 
   /* ── Upper row: fills remaining shell height; pg-shell > * already gives it position:relative ──
@@ -1418,14 +1436,16 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
      now has to share vertical room with the picture AND the letter
      boxes/beaker/bottles below it, which the row layout never had to;
      110px keeps everything fitting on screen without overlapping,
-     verified at both 844x390 and the tablet breakpoint (untouched). */
+     verified at both 844x390 and the tablet breakpoint (untouched).
+     Later enlarged 110px -> 160px; still fits on iPhone SE through
+     15 Pro Max with ~24px to spare above the letter boxes. */
   .pg-image-wrap {
     padding: 4px 6px;
     border-radius: 12px;
   }
   .pg-image-wrap > div {
-    width: 110px !important;
-    height: 110px !important;
+    width: 160px !important;
+    height: 160px !important;
   }
 
   /* Room-decoration positions (Professor, logo, shelves, tracing board,
@@ -1959,6 +1979,69 @@ html[data-input-modality="pointer"] .pg-bottle:focus-visible {
     border-radius: 36px;
     overflow: hidden;
     z-index: 20;
+  }
+
+  /* Word Power Activated / Quest Complete celebration on phone.
+     The zone's `top` above goes negative on wider phones (≈-44px at
+     852×393), so the celebration's centered content started above the
+     screen and the headline was cut off. Pad the top by exactly the
+     off-screen amount (+6px), reserve the bottom for the absolutely
+     positioned "+1 Star" pill, and size the stack in vh so it fits the
+     visible part of the board on every phone (SE is the tightest). */
+  .pg-overlay-zone--phone .celeb {
+    box-sizing: border-box;
+    padding-top: max(6px, calc(38.33vw - 71.92vh + 6px));
+    padding-bottom: 50px;
+  }
+  .pg-overlay-zone--phone .celeb__headline {
+    font-size: 7.5vh;
+    line-height: 1.25;
+    margin-bottom: 0;
+  }
+  .pg-overlay-zone--phone .celeb__sub {
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+  .pg-overlay-zone--phone .celeb__word {
+    font-size: 13vh;
+    line-height: 1.2;
+    margin: 2px 0 0 0;
+  }
+  /* Zone is taller than the Professor and his jump is shortened so he
+     doesn't bounce up over the word. */
+  .pg-overlay-zone--phone .celeb__character-zone {
+    height: 25vh;
+    margin-bottom: 0;
+  }
+  .pg-overlay-zone--phone .celeb__ww {
+    height: 22vh;
+    bottom: 0;
+  }
+  .pg-overlay-zone--phone .celeb__ww--bounce {
+    animation-name: pgCelebBouncePhone;
+  }
+  @keyframes pgCelebBouncePhone {
+    0%, 100% { transform: translateY(0) scaleX(1.03) scaleY(0.97); }
+    35% { transform: translateY(-12px) scaleX(0.97) scaleY(1.03); }
+    50% { transform: translateY(-14px) scaleX(1) scaleY(1); }
+    65% { transform: translateY(-10px) scaleX(0.98) scaleY(1.02); }
+  }
+}
+
+/* Wider phones (iPhone X and later, ≈2.17:1) have more visible board
+   height than the 16:9 SE, so the word and Professor can be bigger. */
+@media (max-height: 500px) and (min-aspect-ratio: 2/1) {
+  .pg-overlay-zone--phone .celeb__headline {
+    font-size: 8.5vh;
+  }
+  .pg-overlay-zone--phone .celeb__word {
+    font-size: 17vh;
+  }
+  .pg-overlay-zone--phone .celeb__character-zone {
+    height: 30vh;
+  }
+  .pg-overlay-zone--phone .celeb__ww {
+    height: 26vh;
   }
 }
 
