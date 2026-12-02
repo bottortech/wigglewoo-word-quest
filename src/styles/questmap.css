@@ -1468,8 +1468,8 @@
     bottom: 13%;
   }
 
-  /* Logo: landscape size. left uses max() against the safe-area inset so the
-     badge never renders under the sensor-housing cutout on either landscape edge.
+  /* Logo: landscape size. Horizontal position now comes from the shared
+     --qm-left-col-center (defined just below), which handles the safe-area inset.
      Previously shrunk hard to 46px because .map-window's left inset was
      narrowed to 9% at the time — that inset is back to the tablet's 16% now
      (see .map-window below), which frees up real room again (16% of even
@@ -1478,12 +1478,8 @@
      max-width: calc(13vw - 10px) — at 667px that's ~77px, at 932px ~111px,
      always leaving a real margin before the map's 16vw edge (checked at
      every supported width, 28px+ clear at the narrowest, growing wider).
-     left: calc(-3.5vw + 40px) — chosen so the logo's *center*
-     (left + width/2) always comes out to exactly calc(3% + 35px), the
-     same value as .wardrobe-map-btn's own base `left` (its position was
-     never touched here — see .wardrobe-map-btn below) and
-     .trophy-showcase's `left` below, so all three sit on one shared
-     center column instead of three different ones.
+     left: the shared center minus half the logo's width, so all three
+     sit on one center column instead of three different ones.
      top/bottom: anchored from the bottom now, not the top — stacked directly
      above .trophy-showcase, which is itself stacked directly above
      .wardrobe-map-btn (see that rule's comment for the exact math). This
@@ -1495,11 +1491,36 @@
      `bottom: 4px` (unchanged, see below) doesn't account for it either, so
      adding it only here would break the shared bottom alignment instead of
      protecting it. */
+  /* Shared center column for the logo, trophy case and wardrobe button.
+     First term: the original column for phones with no safe-area inset
+     (iPhone SE), unchanged. Second term: notched / Dynamic Island phones.
+     It used to be `inset + 6.5vw - 5px`, i.e. the full inset added on top
+     of the existing offset, which pushed the column 12-26px into
+     .map-window on every notched iPhone (measured with emulated insets
+     at 844×390/47, 852×393/59, 874×402/62 and 932×430/59).
+     Now the trophy glass case's left edge sits 17px inside the inset
+     (half its width is 45px*u, see .glass-display--medium). Chosen by
+     eye on device-size previews. The case is the only one of the three in
+     the landscape Dynamic Island / notch's vertical band (≈11-48px from
+     the edge at a 59px inset): with the island on the left, the case's
+     thin outer edge tucks ~6px behind it; the trophy and plaque stay
+     clear. The logo's visible artwork ends above that band and the
+     wardrobe button sits below it. */
+  .title-badge,
+  .trophy-showcase,
+  .wardrobe-map-btn {
+    --qm-left-col-center: max(
+      calc(3% + 35px),
+      calc(env(safe-area-inset-left) - 17px + 45px * var(--u, 1))
+    );
+  }
+
+  /* left = shared center minus half the logo's width (13vw - 10px). */
   .title-badge {
     max-width: calc(13vw - 10px);
     top: auto;
     bottom: calc(72px + 180px * var(--u, 1));
-    left: max(calc(-3.5vw + 40px), env(safe-area-inset-left)) !important;
+    left: calc(var(--qm-left-col-center) - 6.5vw + 5px) !important;
   }
 
   /* For Parents / Badges pills: unlike .discovery-preview-row (scaled by
@@ -1574,13 +1595,12 @@
      i.e. this box's bottom edge sits 10px above the wardrobe button's top
      edge, whatever --u (the shared runtime scale factor set by Stage.tsx)
      currently is.
-     left: unchanged from the previous pass — same shared center column as
-     .title-badge and .wardrobe-map-btn, still safe-area-aware. */
+     left: the shared --qm-left-col-center (see .title-badge above). */
   .trophy-showcase {
     top: auto;
     margin-top: 0;
     bottom: calc(4px + 50px + 24px * var(--u, 1) + 10px);
-    left: max(calc(3% + 35px), calc(env(safe-area-inset-left) + 6.5vw - 5px));
+    left: var(--qm-left-col-center);
   }
 
   /* Wardrobe button: previously had NO override here, because its base
@@ -1602,7 +1622,7 @@
      hit twice elsewhere in this file (.title-badge's own `left`, and
      .discovery-preview-row's `transform`), same fix. */
   .wardrobe-map-btn {
-    left: max(calc(3% + 35px), calc(env(safe-area-inset-left) + 6.5vw - 5px)) !important;
+    left: var(--qm-left-col-center) !important;
   }
 
   /* Right panel: visible with full labels.
