@@ -275,11 +275,42 @@ const ADDITIONAL_LINES = new Set<EventSlug>([
   "word-tac-toe-intro", "word-tac-toe-win", "word-tac-toe-lose", "word-tac-toe-tie",
 ]);
 
+/**
+ * Lines that are scripted but not recorded yet (VO pickup 2026-09). Until
+ * the real file lands, play an existing phrase that fits instead of
+ * silence. The real recording is always tried first, so dropping the file
+ * into the folder is all it takes to switch over.
+ */
+const EVENT_FALLBACK_PHRASE: Partial<Record<EventSlug, string>> = {
+  "celebrate-milestone-trophy": "amazing",
+  "celebrate-milestone-unlock": "lets-explore",
+  "celebrate-milestone-quest-unlock": "time-for-a-new-challenge",
+  "word-tac-toe-win": "you-did-it",
+  "word-tac-toe-lose": "try-it-again",
+  "word-tac-toe-tie": "great-job",
+};
+
 export function playEvent(slug: EventSlug): void {
   const src = ADDITIONAL_LINES.has(slug)
     ? `${AUDIO_BASE}/WiggleWooAdditionalLines/${slug}.wav`
     : `${AUDIO_BASE}/events/${slug}.m4a`;
   play("event", src, 0.4);
+  const fallback = EVENT_FALLBACK_PHRASE[slug];
+  if (fallback && eventAudio) {
+    const audio = eventAudio;
+    const file = src.split("/").pop() ?? "";
+    const cleanup = () => {
+      audio.removeEventListener("error", onError);
+      audio.removeEventListener("canplay", cleanup);
+    };
+    const onError = () => {
+      cleanup();
+      // Only if this event's file is still the one loaded (nothing newer played).
+      if (decodeURIComponent(audio.src).endsWith(file)) play("event", phraseUrl(fallback), 0.4);
+    };
+    audio.addEventListener("error", onError);
+    audio.addEventListener("canplay", cleanup);
+  }
 }
 
 const ROOM_WELCOME_SLUG: Record<string, EventSlug> = {

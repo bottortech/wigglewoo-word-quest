@@ -262,8 +262,9 @@ const WordTacToeScreen: React.FC<WordTacToeScreenProps> = ({ words, onComplete, 
   // Brief shared full-screen flash layered on top of the in-scene result
   // banner — a consistent "activity" tier moment across all mini-games,
   // separate from (and shorter than) the existing 4.5s auto-exit/Continue
-  // flow below, which is unaffected by this. Shown for any result (win,
-  // lose, or tie) — this celebrates finishing the game, not just winning.
+  // flow below, which is unaffected by this. Shown for a win or a tie,
+  // not a loss: its "Nice Job!" / "Awesome!" headlines contradicted the
+  // gentle "So close!" banner underneath.
   // Derived from `result` directly (not toggled on via an effect) — only
   // its dismissal is ever set, from the overlay's own onDone callback.
   const [activityFlashDismissed, setActivityFlashDismissed] = useState(false);
@@ -451,7 +452,7 @@ const WordTacToeScreen: React.FC<WordTacToeScreenProps> = ({ words, onComplete, 
         </div>
       )}
 
-      {result && !activityFlashDismissed && (
+      {result && result !== "lose" && !activityFlashDismissed && (
         <MilestoneCelebration tier="activity" onDone={() => setActivityFlashDismissed(true)} />
       )}
     </div>

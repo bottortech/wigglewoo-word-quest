@@ -75,6 +75,9 @@ import { backgroundMusic } from "./audio/BackgroundMusic";
 import { playEvent, type EventSlug } from "./audio/SoundEffects";
 import { recordTrophyEarned } from "./game/analytics";
 import ChallengeModeUnlock from "./components/ChallengeModeUnlock";
+
+/** Challenge Mode is not playable in v1 — see checkChallengeUnlock. */
+const CHALLENGE_MODE_ANNOUNCE_ENABLED = false;
 import MilestoneCelebration from "./components/MilestoneCelebration";
 import type { CelebrationTier } from "./game/celebrationVariants";
 // PARKED for v1 — Blending Power celebration is replaced by QuestCompleteCelebration.
@@ -860,6 +863,10 @@ export default function App() {
 
   /** Check if Challenge Mode should unlock for the active quest */
   const checkChallengeUnlock = useCallback(() => {
+    // v1: no screen reads the Challenge Mode flag yet, so announcing it
+    // promised a feature that isn't there (and the card landed underneath
+    // the word-8 trophy milestone). Re-enable when Challenge Mode ships.
+    if (!CHALLENGE_MODE_ANNOUNCE_ENABLED) return;
     if (!activeQuest) return;
     if (isChallengeUnlocked(activeQuest.id)) return; // already unlocked
     const progress = loadQuestProgress(activeQuest.id);

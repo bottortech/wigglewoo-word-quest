@@ -4,7 +4,7 @@
 // WiggleWoo's Word Quest
 // =============================================
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { SKIN_REGISTRY, setActiveSkin } from "../game/skins";
 import { playEvent } from "../audio/SoundEffects";
 import defaultHero from "../assets/wiggle_woo_hero_stance.png";
@@ -46,8 +46,9 @@ const SkinUnlockCelebration: React.FC<SkinUnlockCelebrationProps> = ({
     onTryItOn();
   };
 
-  // Generate confetti pieces
-  const confetti = Array.from({ length: 40 }, (_, i) => {
+  // Generate confetti pieces once — randomising during render made every
+  // piece jump to a new spot whenever the buttons appeared (re-render).
+  const confetti = useMemo(() => Array.from({ length: 40 }, (_, i) => {
     const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
     const shape = CONFETTI_SHAPES[i % CONFETTI_SHAPES.length];
     const left = Math.random() * 100;
@@ -67,7 +68,7 @@ const SkinUnlockCelebration: React.FC<SkinUnlockCelebrationProps> = ({
         } as React.CSSProperties}
       />
     );
-  });
+  }), []);
 
   return (
     <div className="skin-unlock">

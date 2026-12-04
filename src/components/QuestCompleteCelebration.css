@@ -35,7 +35,10 @@
    the smaller container reads nicely. */
 .quest-complete-card .challenge-unlock__icon { font-size: 38px; }
 .quest-complete-card .challenge-unlock__title { font-size: 22px; margin: 6px 0 4px; }
-.quest-complete-card .challenge-unlock__subtitle { font-size: 14px; line-height: 1.4; }
+.quest-complete-card .challenge-unlock__subtitle { font-size: 14px; line-height: 1.4; color: #5d3a12; }
+/* The shared challenge-mode title is pale gold, made for a navy card —
+   unreadable on this cream one. */
+.quest-complete-card .challenge-unlock__title { color: #e07800; text-shadow: none; }
 
 @keyframes quest-complete-card-in {
   0%   { opacity: 0; transform: scale(0.85) translateY(20px); }
