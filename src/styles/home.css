@@ -712,3 +712,12 @@
     display: none;
   }
 }
+
+/* "Press Enter or Space" only makes sense with a keyboard. Hide it on
+   touch-only devices (iPad/iPhone without a trackpad), where it was
+   showing on every iPad that isn't a short landscape phone. */
+@media (hover: none) and (pointer: coarse) {
+  .home-hint {
+    display: none;
+  }
+}
