@@ -27,7 +27,7 @@
   bottom: 0;
   left: 0;
   background:
-    radial-gradient(circle at center, rgba(255, 248, 215, 0.95) 0%, rgba(255, 232, 160, 0.85) 40%, rgba(135, 96, 30, 0.55) 100%);
+    radial-gradient(circle at center, rgba(255, 248, 215, 0.95) 0%, rgba(255, 232, 160, 0.85) 40%, rgba(214, 140, 30, 0.62) 100%);
   backdrop-filter: blur(2px);
 }
 
@@ -228,4 +228,16 @@
   .mastery-badge__medallion-star {
     animation: none;
   }
+}
+
+/* ---------- Golden celebration kit (Tier 2 "Shine") ----------
+   The card sits above the kit's rays (z 1) and confetti (z 5 is for
+   falling pieces only, which are allowed to pass over the card). */
+.mastery-badge__card { z-index: 2; }
+.mastery-badge__medal {
+  --ck-medal: clamp(110px, 24vh, 180px);
+  margin: clamp(4px, 0.8vh, 8px) 0 0;
+}
+@media (max-height: 500px) {
+  .mastery-badge__medal { --ck-medal: clamp(72px, 20vh, 110px); }
 }

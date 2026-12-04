@@ -7,15 +7,19 @@
 // promoting a next tier, it celebrates mastery of the v1 content
 // and points the player toward the Discovery Rooms.
 //
-// Visual language matches the existing challenge-mode unlock card
-// so the moment feels familiar (same bg + sparkles + card layout).
+// Tier 4 "Grand finale" of the golden celebration kit: the biggest
+// burst in the game, the five trophies the kid earned lined up, and
+// short, picture-first text a pre-reader can follow.
 // =============================================
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import wigglewooHero from "../assets/wiggle_woo_hero_stance.png";
+import trophyImg from "../assets/trophy.png";
 import { playEvent } from "../audio/SoundEffects";
-import "../styles/challenge-mode.css";
+import { RayBurst, Sparkles, StarConfetti, celebrationMascot } from "./celebration/CelebrationKit";
 import "./QuestCompleteCelebration.css";
+
+const TROPHY_COUNT = 5;
 
 interface QuestCompleteCelebrationProps {
   onDismiss: () => void;
@@ -23,6 +27,7 @@ interface QuestCompleteCelebrationProps {
 
 const QuestCompleteCelebration: React.FC<QuestCompleteCelebrationProps> = ({ onDismiss }) => {
   const [visible, setVisible] = useState(true);
+  const mascot = useMemo(() => celebrationMascot(wigglewooHero), []);
 
   // CVC tier complete VO — fires once on mount alongside the visual celebration.
   useEffect(() => {
@@ -47,31 +52,37 @@ const QuestCompleteCelebration: React.FC<QuestCompleteCelebrationProps> = ({ onD
 
   return (
     <div
-      className={`challenge-unlock-overlay quest-complete-overlay ${visible ? "" : "challenge-unlock-overlay--fading"}`}
+      className={`quest-finale ${visible ? "" : "quest-finale--fading"}`}
       onClick={handleTap}
       role="dialog"
       aria-label="Quest Complete"
     >
-      <span className="challenge-unlock__star challenge-unlock__star--1">✨</span>
-      <span className="challenge-unlock__star challenge-unlock__star--2">⭐</span>
-      <span className="challenge-unlock__star challenge-unlock__star--3">✨</span>
-      <span className="challenge-unlock__star challenge-unlock__star--4">⭐</span>
-      <span className="challenge-unlock__star challenge-unlock__star--5">✨</span>
-      <span className="challenge-unlock__star challenge-unlock__star--6">⭐</span>
+      <RayBurst strength="full" y="46%" />
+      <Sparkles count={20} seed={53} top={4} height={70} />
+      <StarConfetti count={56} seed={59} />
 
-      <div className="challenge-unlock__card quest-complete-card">
-        <img
-          src={wigglewooHero}
-          alt=""
-          className="quest-complete-card__hero"
-          draggable={false}
-        />
-        <div className="challenge-unlock__icon">🏆</div>
-        <h2 className="challenge-unlock__title">Quest Complete!</h2>
-        <p className="challenge-unlock__subtitle">
-          Feel free to explore the Discovery Rooms for more cool facts and fun surprises!
-        </p>
-        <p className="quest-complete-card__hint">Tap any island to visit a Discovery Room</p>
+      <div className="quest-finale__stack">
+        <h2 className="quest-finale__title">Quest Complete!</h2>
+        <p className="quest-finale__subtitle">You finished all 5 quests!</p>
+
+        <div className="quest-finale__hero">
+          <img src={mascot.src} alt="" className="quest-finale__mascot" draggable={false} />
+        </div>
+
+        <div className="quest-finale__trophies" aria-hidden="true">
+          {Array.from({ length: TROPHY_COUNT }, (_, i) => (
+            <img
+              key={i}
+              src={trophyImg}
+              alt=""
+              className="quest-finale__trophy"
+              style={{ animationDelay: `${0.5 + i * 0.15}s` }}
+              draggable={false}
+            />
+          ))}
+        </div>
+
+        <p className="quest-finale__hint">Tap an island to explore a Discovery Room!</p>
       </div>
     </div>
   );

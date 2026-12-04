@@ -4,10 +4,11 @@
 // WiggleWoo's Word Quest
 // =============================================
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { SKIN_REGISTRY, setActiveSkin } from "../game/skins";
 import { playEvent } from "../audio/SoundEffects";
 import defaultHero from "../assets/wiggle_woo_hero_stance.png";
+import { RayBurst, Sparkles, StarConfetti } from "./celebration/CelebrationKit";
 import "../styles/skin-unlock.css";
 
 interface SkinUnlockCelebrationProps {
@@ -15,9 +16,6 @@ interface SkinUnlockCelebrationProps {
   onTryItOn: () => void;
   onSaveLater: () => void;
 }
-
-const CONFETTI_COLORS = ["#4DB6AC", "#FF9800", "#FFD700", "#F48FB1", "#81C784", "#CE93D8", "#EF5350"];
-const CONFETTI_SHAPES = ["circle", "square", "rect"];
 
 const SkinUnlockCelebration: React.FC<SkinUnlockCelebrationProps> = ({
   skinId,
@@ -46,36 +44,12 @@ const SkinUnlockCelebration: React.FC<SkinUnlockCelebrationProps> = ({
     onTryItOn();
   };
 
-  // Generate confetti pieces once — randomising during render made every
-  // piece jump to a new spot whenever the buttons appeared (re-render).
-  const confetti = useMemo(() => Array.from({ length: 40 }, (_, i) => {
-    const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
-    const shape = CONFETTI_SHAPES[i % CONFETTI_SHAPES.length];
-    const left = Math.random() * 100;
-    const delay = Math.random() * 0.6;
-    const duration = 0.8 + Math.random() * 0.5;
-    const spin = 180 + Math.random() * 540;
-    return (
-      <div
-        key={i}
-        className={`skin-unlock__confetti skin-unlock__confetti--${shape}`}
-        style={{
-          left: `${left}%`,
-          background: color,
-          "--delay": `${delay}s`,
-          "--fall-dur": `${duration}s`,
-          "--spin": `${spin}deg`,
-        } as React.CSSProperties}
-      />
-    );
-  }), []);
-
   return (
     <div className="skin-unlock">
-      {/* Confetti */}
-      <div className={`skin-unlock__confetti-wrap ${showConfetti ? "" : "skin-unlock__confetti-wrap--fading"}`}>
-        {confetti}
-      </div>
+      {/* Tier 3 "Burst" from the shared golden celebration kit */}
+      <RayBurst strength="full" y="40%" />
+      <Sparkles count={16} seed={61} />
+      <StarConfetti count={44} seed={67} fading={!showConfetti} />
 
       {/* Centered content stack */}
       <div className="skin-unlock__stack">

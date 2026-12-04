@@ -22,6 +22,7 @@ import { getActiveSkinAssets } from "../game/skins";
 import { playTapCardPhrase, playMatchPhrase, playEvent, playWordSound } from "../audio/SoundEffects";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import "../styles/trophyroom.css";
+import { GoldStar } from "../components/celebration/CelebrationKit";
 
 interface TrophyRoomScreenProps {
   vowelId: VowelId;
@@ -506,7 +507,7 @@ const TrophyRoomScreen: React.FC<TrophyRoomScreenProps> = ({
           <div className="trophy-room__celebration-content">
             <div className="trophy-room__starburst" />
             <h2 className="trophy-room__celebration-text">
-              🌟 Invention Powered Up! 🌟
+              <GoldStar /> Invention Powered Up! <GoldStar />
             </h2>
           </div>
         </div>

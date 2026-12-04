@@ -18,6 +18,9 @@
 import { useState, useEffect, useRef } from "react";
 import { playEvent, type EventSlug } from "../audio/SoundEffects";
 import { CELEBRATION_TIERS, type CelebrationTier } from "../game/celebrationVariants";
+import { RayBurst, Sparkles, StarConfetti, celebrationMascot } from "./celebration/CelebrationKit";
+import wigglewooJumping from "../assets/jumping pose.png";
+import trophyImg from "../assets/trophy.png";
 import "../styles/milestone-celebration.css";
 
 interface MilestoneCelebrationProps {
@@ -26,18 +29,9 @@ interface MilestoneCelebrationProps {
   eventSlug?: EventSlug;
 }
 
-interface ConfettiPiece {
-  id: number;
-  left: number;
-  delay: number;
-  duration: number;
-  color: string;
-  rotate: number;
-}
-
 const lastVariantIndexByTier: Partial<Record<CelebrationTier, number>> = {};
 
-// Randomness lives in these two module-level helpers (not inline in the
+// Randomness lives in this module-level helper (not inline in the
 // component body) so it only ever runs once, via useState's lazy
 // initializer, rather than during every render pass.
 function pickVariantIndex(tier: CelebrationTier, count: number): number {
@@ -50,25 +44,24 @@ function pickVariantIndex(tier: CelebrationTier, count: number): number {
   return idx;
 }
 
-const CONFETTI_COLORS = ["#FFD166", "#EF476F", "#06D6A0", "#118AB2", "#FF9F1C", "#B794F4"];
-
-function generateConfetti(count: number): ConfettiPiece[] {
-  return Array.from({ length: count }, (_, i) => ({
-    id: i,
-    left: Math.random() * 100,
-    delay: Math.random() * 0.6,
-    duration: 1.8 + Math.random() * 1.2,
-    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-    rotate: 360 + Math.random() * 360,
-  }));
-}
+// Golden celebration kit tiers (see CelebrationKit.tsx):
+//   activity / room            -> Tier 2 "Shine" (soft rays)
+//   quest-unlock / unlock / trophy -> Tier 3 "Burst" (full rays)
+const FULL_RAY_TIERS: ReadonlySet<CelebrationTier> = new Set(["quest-unlock", "unlock", "trophy"]);
+// Confetti is capped so the biggest tiers stay smooth on older iPads.
+const MAX_CONFETTI = 56;
 
 const MilestoneCelebration: React.FC<MilestoneCelebrationProps> = ({ tier, onDone, eventSlug }) => {
   const config = CELEBRATION_TIERS[tier];
   const [visible, setVisible] = useState(true);
   const [variantIndex] = useState(() => pickVariantIndex(tier, config.variants.length));
-  const [confetti] = useState(() => generateConfetti(config.confettiCount));
   const variant = config.variants[variantIndex];
+  // The Professor appears in whatever outfit the kid is wearing.
+  const [mascot] = useState(() => celebrationMascot(variant.mascot));
+  // "jumping pose.png" has a white background; multiply drops it out
+  // against the light golden backdrop. Outfit art is already transparent.
+  const mascotNeedsMultiply = !mascot.isOutfit && mascot.src === wigglewooJumping;
+  const isFull = FULL_RAY_TIERS.has(tier);
 
   useEffect(() => {
     if (eventSlug) playEvent(eventSlug);
@@ -101,22 +94,20 @@ const MilestoneCelebration: React.FC<MilestoneCelebrationProps> = ({ tier, onDon
       role="dialog"
       aria-label={variant.headline}
     >
-      <div className="milestone-celebration__confetti" aria-hidden="true">
-        {confetti.map((c) => (
-          <span
-            key={c.id}
-            className="milestone-confetti-piece"
-            style={{
-              left: `${c.left}%`,
-              animationDelay: `${c.delay}s`,
-              animationDuration: `${c.duration}s`,
-              background: c.color,
-              ["--rotate-end" as string]: `${c.rotate}deg`,
-            }}
-          />
-        ))}
+      <RayBurst strength={isFull ? "full" : "soft"} y="44%" />
+      <Sparkles count={isFull ? 16 : 10} seed={41} />
+      <StarConfetti count={Math.min(config.confettiCount, MAX_CONFETTI)} seed={43} />
+      <div className="milestone-celebration__hero">
+        {tier === "trophy" && (
+          <img src={trophyImg} alt="" className="milestone-celebration__trophy" draggable={false} />
+        )}
+        <img
+          src={mascot.src}
+          alt=""
+          className={`milestone-celebration__mascot${mascotNeedsMultiply ? " milestone-celebration__mascot--multiply" : ""}`}
+          draggable={false}
+        />
       </div>
-      <img src={variant.mascot} alt="" className="milestone-celebration__mascot" draggable={false} />
       <h2 className="milestone-celebration__headline">{variant.headline}</h2>
       {variant.subtext && <p className="milestone-celebration__subtext">{variant.subtext}</p>}
     </div>

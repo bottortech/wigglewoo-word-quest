@@ -19,6 +19,7 @@ import continueQuestBtn from "../assets/cont_quest.png";
 import { getActiveSkinAssets } from "../game/skins";
 import MilestoneCelebration from "../components/MilestoneCelebration";
 import "../styles/cross-match.css";
+import { GoldStar } from "../components/celebration/CelebrationKit";
 
 type WigglewooReaction = "idle" | "watching" | "happy" | "encourage" | "celebrate";
 
@@ -469,7 +470,7 @@ const CrossMatchScreen: React.FC<CrossMatchScreenProps> = ({ words, onComplete }
 
       {showCelebration && (
         <div className="cross-match__celebration" aria-live="polite">
-          <span className="cross-match__celebration-text">🌟 Nice work! 🌟</span>
+          <span className="cross-match__celebration-text"><GoldStar /> Nice work! <GoldStar /></span>
         </div>
       )}
 

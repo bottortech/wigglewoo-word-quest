@@ -33,6 +33,7 @@ import wigglewooX from "../assets/wigglewoo_X.png";
 import wigglewooO from "../assets/wigglewoo_O.png";
 import MilestoneCelebration from "../components/MilestoneCelebration";
 import "../styles/word-tac-toe.css";
+import { GoldStar } from "../components/celebration/CelebrationKit";
 
 interface WordTacToeScreenProps {
   /** Challenge pool — the active quest's full word list. */
@@ -292,7 +293,7 @@ const WordTacToeScreen: React.FC<WordTacToeScreenProps> = ({ words, onComplete, 
     onComplete();
   }, [onComplete]);
 
-  const resultText = result === "win" ? "🌟 You got three in a row! 🌟"
+  const resultText = result === "win" ? "You got three in a row!"
     : result === "lose" ? "So close! Want to play again?"
       : result === "tie" ? "It's a tie — great game!"
         : "";
@@ -445,7 +446,9 @@ const WordTacToeScreen: React.FC<WordTacToeScreenProps> = ({ words, onComplete, 
 
       {result && (
         <div className="wtt__celebration" aria-live="polite">
-          <span className="wtt__celebration-text">{resultText}</span>
+          <span className="wtt__celebration-text">
+            {result === "win" ? <><GoldStar /> {resultText} <GoldStar /></> : resultText}
+          </span>
           <button className="wtt__continue-btn" onClick={handleContinue} aria-label="Continue">
             <img src={continueQuestBtn} alt="Continue" draggable={false} />
           </button>

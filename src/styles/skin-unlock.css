@@ -235,3 +235,46 @@
   background: rgba(255, 255, 255, 0.15);
   color: #fff;
 }
+
+/* ==========================================
+   Golden celebration kit (Dec 2026 upgrade) — Tier 3 "Burst".
+   Same warm golden backdrop as every other celebration; text and the
+   secondary button re-coloured to read on the light background.
+   ========================================== */
+.skin-unlock {
+  background: radial-gradient(ellipse at 50% 40%, #fff8dc 0%, #ffe49a 36%, #f7b84a 76%, #d98a1e 100%);
+}
+.skin-unlock__character-img {
+  filter:
+    drop-shadow(0 0 22px rgba(255, 255, 255, 0.85))
+    drop-shadow(0 8px 14px rgba(120, 70, 0, 0.35));
+}
+.skin-unlock__title {
+  color: #e07800;
+  -webkit-text-stroke: 0.05em #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 rgba(150, 80, 0, 0.35), 0 0 22px rgba(255, 255, 255, 0.8);
+}
+.skin-unlock__skin-name {
+  color: #5d3a12;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.skin-unlock__btn--secondary {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(150, 90, 20, 0.35);
+  color: #6e4914;
+}
+.skin-unlock__btn--secondary:hover {
+  background: rgba(255, 255, 255, 0.9);
+  color: #5d3a12;
+}
+
+/* Landscape phones: the character + title + two buttons used to fill the
+   whole 393px height (head and "Save for Later" touching the edges).
+   Shrink the character so the stack clears the home indicator. */
+@media (max-height: 500px) {
+  .skin-unlock__character-img { width: clamp(90px, 25vh, 130px); }
+  .skin-unlock__btn--primary { padding: 10px 40px; }
+  .skin-unlock__btn--secondary { padding: 7px 28px; }
+}

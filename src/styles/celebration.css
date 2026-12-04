@@ -501,3 +501,35 @@
   .celeb__bulb { animation: none; opacity: 0.6; }
   .confetti { animation: none; display: none; }
 }
+
+/* ==========================================
+   CELEBRATION KIT UPGRADE (Dec 2026)
+   Letters pop in one by one; the Professor can wear his current outfit;
+   confetti/rays come from celebration-kit.css.
+   ========================================== */
+.celeb__word {
+  opacity: 1;
+  animation: none;
+}
+.celeb__letter {
+  display: inline-block;
+  opacity: 0;
+  -webkit-text-stroke: 0.06em #fff;
+  paint-order: stroke fill;
+  animation: celebLetterPop 0.45s cubic-bezier(0.34, 1.7, 0.5, 1) forwards;
+}
+@keyframes celebLetterPop {
+  0%   { opacity: 0; transform: translateY(0.35em) scale(0.2); }
+  100% { opacity: 1; transform: none; }
+}
+/* Outfit art has a transparent background — no white to multiply away. */
+.celeb__ww--outfit {
+  mix-blend-mode: normal;
+}
+.celeb__star-icon .ck-star {
+  width: 1em;
+  height: 1em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .celeb__letter { animation: none; opacity: 1; }
+}
