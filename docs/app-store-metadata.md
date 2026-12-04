@@ -179,6 +179,26 @@ The CLI path (`xcrun simctl io ... screenshot`) was wedging on this Mac — Xcod
 
 ---
 
+## TestFlight — What to Test
+
+Paste the latest build's notes into App Store Connect → TestFlight → the build → "Test Details". (Version 1.0 has no App Store "What's New" box; that field only appears for updates.)
+
+**Build 14**
+
+> New in this build:
+> - Two trophies per quest. Each vowel quest now awards two full trophies, one after word 8 and one after word 16. The trophy case shows two spots, so kids can see there's another one to win.
+> - Next quest unlocks at the end. The next vowel quest now opens when the whole quest is finished (after the second trophy), not halfway through. Quests a child has already started stay unlocked.
+> - Trophy celebration timing. "You Earned It!" now plays after your child wins the trophy, not before. After the second trophy room it's followed by "New Quest Unlocked!" and "New Discovery Room!".
+> - Every celebration can still be skipped with a tap.
+>
+> Please check: play through both trophy rooms in a quest and make sure the celebrations play in order, can be tapped past, and the trophy case shows one, then two trophies.
+
+**Build 13**
+
+> New golden celebration screens for words, lesson badges, trophies, new rooms, new outfits and finishing all five quests. The "Press Enter or Space" hint no longer shows on iPad/iPhone. Fixes for a few celebration sound and display issues.
+
+---
+
 ## Build / Submission Checklist (final pass before archive)
 
 1. `npm run build` (fresh web bundle)
