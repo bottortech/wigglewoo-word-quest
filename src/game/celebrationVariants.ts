@@ -30,7 +30,7 @@ export interface CelebrationTierConfig {
 // Duration/intensity scale with how big the moment is:
 //   activity (per-game win)      — quick, light touch, never blocks the pace of play
 //   room (Discovery Room done)   — bigger beat, the room is genuinely finished
-//   quest-unlock (next vowel)    — reaching the halfway point opens the next quest
+//   quest-unlock (next vowel)    — finishing a whole quest opens the next one
 //   unlock (new Discovery Room)  — a major event, biggest non-trophy moment
 //   trophy (trophy earned)       — the single biggest celebration in the game
 export const CELEBRATION_TIERS: Record<CelebrationTier, CelebrationTierConfig> = {
@@ -58,7 +58,7 @@ export const CELEBRATION_TIERS: Record<CelebrationTier, CelebrationTierConfig> =
     variants: [
       { mascot: wigglewooHero, headline: "New Quest Unlocked!", subtext: "A new adventure is ready for you!" },
       { mascot: wigglewooCelebration, headline: "You Did It!", subtext: "A new quest just opened up!" },
-      { mascot: wigglewooJumping, headline: "Halfway There!", subtext: "Time for a new quest!" },
+      { mascot: wigglewooJumping, headline: "On to the Next!", subtext: "Time for a new quest!" },
     ],
   },
   unlock: {

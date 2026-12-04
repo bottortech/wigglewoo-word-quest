@@ -457,15 +457,11 @@ export default function App() {
         if (completedWordIndex === FIRST_HALF_WORDS - 1) {
           const tp = loadTrophyProgress(activeQuest.id);
           if (tp.tier === "none") {
-            triggerCelebration(
-              "trophy",
-              () => {
-                setTrophyPhase(1);
-                backgroundMusic.playTrophyTheme();
-                setRoute("trophy-room");
-              },
-              "celebrate-milestone-trophy"
-            );
+            // The "You Earned It!" trophy celebration plays when the kid
+            // WINS the trophy (handleTrophyRoomExit), not before they play.
+            setTrophyPhase(1);
+            backgroundMusic.playTrophyTheme();
+            setRoute("trophy-room");
             return;
           }
         }
@@ -480,16 +476,11 @@ export default function App() {
 
         const tp = loadTrophyProgress(activeQuest.id);
         if (tp.tier === "half") {
-          // Phase 2 trophy room → exit will route to discovery
-          triggerCelebration(
-            "trophy",
-            () => {
-              setTrophyPhase(2);
-              backgroundMusic.playTrophyTheme();
-              setRoute("trophy-room");
-            },
-            "celebrate-milestone-trophy"
-          );
+          // Phase 2 trophy room → exit celebrates the trophy, then routes on
+          // to the next-quest unlock + discovery room.
+          setTrophyPhase(2);
+          backgroundMusic.playTrophyTheme();
+          setRoute("trophy-room");
           return;
         }
 
@@ -651,16 +642,10 @@ export default function App() {
   const handleEnterTrophyRoom = useCallback(() => {
     if (!activeQuest) return;
     const tp = loadTrophyProgress(activeQuest.id);
-    triggerCelebration(
-      "trophy",
-      () => {
-        setTrophyPhase(tp.tier === "none" ? 1 : 2);
-        backgroundMusic.playTrophyTheme();
-        setRoute("trophy-room");
-      },
-      "celebrate-milestone-trophy"
-    );
-  }, [activeQuest?.id, triggerCelebration]);
+    setTrophyPhase(tp.tier === "none" ? 1 : 2);
+    backgroundMusic.playTrophyTheme();
+    setRoute("trophy-room");
+  }, [activeQuest?.id]);
 
   // ---- Enter Trophy Room (view-only, from quest map showcase click) ----
   const handleViewTrophyRoom = useCallback(() => {
@@ -749,10 +734,25 @@ export default function App() {
     void awarded;
   }, [activeQuest?.id, trophyPhase]);
 
-  // ---- Trophy Room exit → phase 1 returns to map; phase 2 routes to discovery ----
+  // ---- Trophy Room exit ----
+  // Each vowel quest awards two trophies: one after word 8 (phase 1) and
+  // one after word 16 (phase 2). The "You Earned It!" celebration plays
+  // here, after the kid has actually won the trophy, then:
+  //   phase 1 → back to the map
+  //   phase 2 → "New Quest Unlocked!" (the next vowel opens only once the
+  //             whole quest is done) → "New Discovery Room!" → the room
   const handleTrophyRoomExit = useCallback(() => {
+    const wonTrophy = trophyJustCompleted;
     setTrophyJustCompleted(false);
     setArrivedFromWord(null);
+
+    const goToMap = () => {
+      backgroundMusic.restoreMainTheme();
+      setMapRevision((r) => r + 1);
+      setRoute("map");
+    };
+
+    let afterTrophy: () => void = goToMap;
 
     if (trophyPhase === 2 && activeQuest) {
       // Phase 2 implies the player has completed all 16 words. Backstop the
@@ -767,49 +767,49 @@ export default function App() {
       const envId = IS_KIOSK_BUILD
         ? getActiveSkinEnvironmentId() ?? Object.keys(ENVIRONMENTS)[Math.floor(Math.random() * Object.keys(ENVIRONMENTS).length)]
         : QUEST_ENVIRONMENT_MAP[activeQuest.id];
-      if (envId) {
-        triggerCelebration(
-          "unlock",
-          () => {
-            markEnvironmentVisited(envId);
-            backgroundMusic.playDiscoveryTheme(envId);
-            setExploreEnvId(envId);
-            setRoute("discovery-room");
-          },
-          "celebrate-milestone-unlock"
-        );
-        return;
-      }
+
+      const toRoom = envId
+        ? () =>
+            triggerCelebration(
+              "unlock",
+              () => {
+                markEnvironmentVisited(envId);
+                backgroundMusic.playDiscoveryTheme(envId);
+                setExploreEnvId(envId);
+                setRoute("discovery-room");
+              },
+              "celebrate-milestone-unlock"
+            )
+        : goToMap;
+
+      // Finishing this quest opens the next vowel (see isVowelUnlocked in
+      // QuestMapScreen.tsx). Kiosk sessions are a single quest, so skip it.
+      const cvcIndex = CVC_QUEST_IDS.indexOf(activeQuest.id as typeof CVC_QUEST_IDS[number]);
+      const nextQuestId = cvcIndex >= 0 ? CVC_QUEST_IDS[cvcIndex + 1] : undefined;
+      afterTrophy =
+        nextQuestId && !IS_KIOSK_BUILD
+          ? () =>
+              triggerCelebration(
+                "quest-unlock",
+                () => {
+                  // Tells the map which vowel tab just unlocked so it plays
+                  // the lock-break reveal the next time the map renders
+                  // (QuestMapScreen clears it via onVowelUnlockAnimationDone).
+                  setJustUnlockedVowelId(nextQuestId);
+                  setMapRevision((r) => r + 1);
+                  toRoom();
+                },
+                "celebrate-milestone-quest-unlock"
+              )
+          : toRoom;
     }
 
-    // Phase 1 exit: this quest just crossed its halfway point (the trophy
-    // tier this Trophy Room visit just awarded is "half"), which is exactly
-    // the moment the next vowel quest becomes selectable on the map (see
-    // isVowelUnlocked in QuestMapScreen.tsx). Celebrate that unlock before
-    // landing on the map, same rhythm as the Discovery Room unlock above.
-    const cvcIndex = activeQuest ? CVC_QUEST_IDS.indexOf(activeQuest.id as typeof CVC_QUEST_IDS[number]) : -1;
-    const nextQuestId = cvcIndex >= 0 ? CVC_QUEST_IDS[cvcIndex + 1] : undefined;
-    if (nextQuestId) {
-      triggerCelebration(
-        "quest-unlock",
-        () => {
-          backgroundMusic.restoreMainTheme();
-          setMapRevision((r) => r + 1);
-          // Tells the map which specific vowel tab just unlocked, so it can
-          // play the lock-break reveal on that exact tab once it renders —
-          // QuestMapScreen clears this itself via onVowelUnlockAnimationDone.
-          setJustUnlockedVowelId(nextQuestId);
-          setRoute("map");
-        },
-        "celebrate-milestone-quest-unlock"
-      );
-      return;
+    if (wonTrophy || trophyPhase === 2) {
+      triggerCelebration("trophy", afterTrophy, "celebrate-milestone-trophy");
+    } else {
+      afterTrophy();
     }
-
-    backgroundMusic.restoreMainTheme();
-    setMapRevision((r) => r + 1);
-    setRoute("map");
-  }, [trophyPhase, activeQuest?.id, triggerCelebration]);
+  }, [trophyPhase, trophyJustCompleted, activeQuest?.id, triggerCelebration]);
 
   // ---- Open/close Learning Insights ----
   const handleOpenInsights = useCallback(() => setRoute("insights"), []);

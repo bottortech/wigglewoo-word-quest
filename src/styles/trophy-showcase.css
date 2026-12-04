@@ -286,3 +286,37 @@
   height: calc(5px * var(--uv));
   border-radius: 0 0 calc(6px * var(--u)) calc(6px * var(--u));
 }
+
+/* --- Two-trophy pair (Dec 2026: each quest awards two full trophies) ---
+ * trophy.png's artwork fills only the middle ~44% of the image width, so
+ * the two images overlap their transparent margins. The container's 3:1
+ * aspect fits one image at 56% width (1536x1024), keeping the
+ * bottom-anchored look of the old single trophy. */
+.glass-display__pair {
+  position: relative;
+  width: 215%;
+  aspect-ratio: 2.68 / 1;
+  flex-shrink: 0;
+}
+.glass-display__pair-img {
+  position: absolute;
+  bottom: 0;
+  width: 56%;
+  height: auto;
+}
+.glass-display__pair-img--left  { left: 6%; }
+.glass-display__pair-img--right { right: 6%; }
+.glass-display__pair-img--earned {
+  filter: drop-shadow(0 calc(2px * var(--u)) calc(6px * var(--u)) rgba(0, 0, 0, 0.3));
+  animation: glass-display-float 6s ease-in-out infinite;
+}
+.glass-display__pair-img--right.glass-display__pair-img--earned {
+  animation-delay: -3s;
+}
+.glass-display__pair-img--empty {
+  opacity: 0.45;
+  filter: grayscale(0.6) brightness(0.8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-display__pair-img--earned { animation: none; }
+}

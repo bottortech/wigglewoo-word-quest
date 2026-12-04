@@ -908,15 +908,18 @@ const QuestMapInner: React.FC<QuestMapScreenProps> = ({
 
   const isVowelUnlocked = (questId: string): boolean => {
     // Sequential within a tier: the first vowel is always open; each next
-    // one unlocks once the previous quest reaches its halfway point (word
-    // 8 — the same "half" trophy tier already awarded at the Phase 1
-    // Trophy Room), not full completion. Tier-agnostic via getTierQuestIds
-    // so this holds for any future tier's vowel order too.
+    // one unlocks once the previous quest is finished (its second trophy,
+    // tier "full", won in the Phase 2 Trophy Room). Tier-agnostic via
+    // getTierQuestIds so this holds for any future tier's vowel order too.
     const tierIds = getTierQuestIds(questId);
     const idx = tierIds.indexOf(questId);
     if (idx <= 0) return true;
     const prevQuestId = tierIds[idx - 1];
-    return loadTrophyProgress(prevQuestId).tier !== "none";
+    if (loadTrophyProgress(prevQuestId).tier === "full") return true;
+    // Never re-lock a quest a kid already started: before Dec 2026 the next
+    // vowel opened at the halfway point, so existing players may be partway
+    // through a quest whose previous quest isn't finished yet.
+    return loadQuestProgress(questId).currentWordIndex > 0 || loadTrophyProgress(questId).tier !== "none";
   };
 
   // ---- WW positioning ----

@@ -6,7 +6,7 @@
 // Words filtered by current quest vowel selection
 // =============================================
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { CVC_WORD_BANK } from "../game/wordData";
 import { loadQuestProgress, loadTrophyProgress } from "../game/progression";
 import type { VowelId, Quest, PatternType, TrophyTier } from "../game/types";
@@ -164,10 +164,20 @@ const TrophyRoomScreen: React.FC<TrophyRoomScreenProps> = ({
   vowelId,
   quest,
   onComplete,
-  onExit,
+  onExit: onExitProp,
   phase = 1,
   viewOnly = false,
 }) => {
+  // Leave the room at most once. The exit kicks off App-level celebrations
+  // that play on top of this (still-mounted) screen; without this guard the
+  // 5s auto-redirect below re-arms whenever App hands us a new onExit and
+  // fires a second exit mid-celebration (doubled "You Earned It!").
+  const exitedRef = useRef(false);
+  const onExit = useCallback(() => {
+    if (exitedRef.current) return;
+    exitedRef.current = true;
+    onExitProp();
+  }, [onExitProp]);
   // Initialize cards — pair count scales with tier; words scoped to phase
   const pairCount = PAIRS_PER_TIER[quest.patternType] || 3;
   const phaseWordPool = useMemo(() => {
