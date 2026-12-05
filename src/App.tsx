@@ -735,9 +735,9 @@ export default function App() {
   }, [activeQuest?.id, trophyPhase]);
 
   // ---- Trophy Room exit ----
-  // Each vowel quest awards two trophies: one after word 8 (phase 1) and
-  // one after word 16 (phase 2). The "You Earned It!" celebration plays
-  // here, after the kid has actually won the trophy, then:
+  // Each vowel quest has one trophy, earned in two steps: half after
+  // word 8 (phase 1), full after word 16 (phase 2). The "You Earned It!"
+  // celebration plays here, after the kid has actually won it, then:
   //   phase 1 → back to the map
   //   phase 2 → "New Quest Unlocked!" (the next vowel opens only once the
   //             whole quest is done) → "New Discovery Room!" → the room

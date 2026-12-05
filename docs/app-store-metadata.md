@@ -183,6 +183,14 @@ The CLI path (`xcrun simctl io ... screenshot`) was wedging on this Mac — Xcod
 
 Paste the latest build's notes into App Store Connect → TestFlight → the build → "Test Details". (Version 1.0 has no App Store "What's New" box; that field only appears for updates.)
 
+**Build 15**
+
+> New in this build:
+> - Back to one trophy per quest. The trophy fills halfway after the first trophy room and becomes the full gold trophy after the second.
+> - Everything else from build 14 stays: "You Earned It!" plays after your child wins the trophy, and the next vowel quest unlocks when the whole quest is finished.
+>
+> Please check: the trophy case shows an empty trophy, then a half-filled one, then the full trophy.
+
 **Build 14**
 
 > New in this build:

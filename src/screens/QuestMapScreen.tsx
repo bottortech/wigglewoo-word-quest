@@ -908,8 +908,8 @@ const QuestMapInner: React.FC<QuestMapScreenProps> = ({
 
   const isVowelUnlocked = (questId: string): boolean => {
     // Sequential within a tier: the first vowel is always open; each next
-    // one unlocks once the previous quest is finished (its second trophy,
-    // tier "full", won in the Phase 2 Trophy Room). Tier-agnostic via
+    // one unlocks once the previous quest is finished (its full trophy,
+    // won in the Phase 2 Trophy Room). Tier-agnostic via
     // getTierQuestIds so this holds for any future tier's vowel order too.
     const tierIds = getTierQuestIds(questId);
     const idx = tierIds.indexOf(questId);

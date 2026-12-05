@@ -22,7 +22,7 @@ const CHAMPION_LABELS: Record<PatternType, string> = {
 };
 
 interface GlassDisplayCaseProps {
-  /** Trophy tier — "none" = no trophies yet, "half" = first of two won, "full" = both won */
+  /** Trophy tier — "none" = empty, "half" = partial trophy, "full" = full trophy */
   tier: TrophyTier;
   patternType: PatternType;
   size?: "small" | "medium" | "large";
@@ -44,25 +44,34 @@ const GlassDisplayCase: React.FC<GlassDisplayCaseProps> = ({
         <div className="glass-display__reflection glass-display__reflection--left" />
         <div className="glass-display__reflection glass-display__reflection--right" />
         <div className="glass-display__trophy-wrap">
-          {/* Two trophies per quest: one won after word 8 (tier "half"),
-              the second after word 16 (tier "full"). Empty slots show the
-              silhouette so kids can see there's another one to win. */}
-          <div className="glass-display__pair">
-            {[0, 1].map((slot) => {
-              const earned = tier === "full" || (tier === "half" && slot === 0);
-              return (
-                <img
-                  key={slot}
-                  src={earned ? trophyImg : silhouetteImg}
-                  alt={earned ? "Earned trophy" : "Trophy to win"}
-                  className={`glass-display__pair-img glass-display__pair-img--${slot === 0 ? "left" : "right"} ${
-                    earned ? "glass-display__pair-img--earned" : "glass-display__pair-img--empty"
-                  }`}
-                  draggable={false}
-                />
-              );
-            })}
-          </div>
+          {tier === "half" ? (
+            // Half: stack two copies of the trophy in a relative wrapper.
+            // The first image takes the natural size (so the wrapper sizes
+            // exactly like the working full-tier render). The second is
+            // absolute-overlaid, clipped to the bottom half.
+            <div className="glass-display__half-stack">
+              <img
+                src={trophyImg}
+                alt=""
+                aria-hidden="true"
+                className="glass-display__trophy-img glass-display__trophy-img--half-ghost"
+                draggable={false}
+              />
+              <img
+                src={trophyImg}
+                alt="Half trophy"
+                className="glass-display__trophy-img glass-display__trophy-img--half-fill"
+                draggable={false}
+              />
+            </div>
+          ) : (
+            <img
+              src={tier === "full" ? trophyImg : silhouetteImg}
+              alt={tier === "full" ? "Earned Trophy" : "Trophy Placeholder"}
+              className={`glass-display__trophy-img glass-display__trophy-img--${tier}`}
+              draggable={false}
+            />
+          )}
         </div>
         <div className="glass-display__inner-glow" />
       </div>
