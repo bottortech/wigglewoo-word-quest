@@ -217,7 +217,7 @@ const TrophyRoomScreen: React.FC<TrophyRoomScreenProps> = ({
   const masteredWords = useMemo(() => {
     const progress = loadQuestProgress(quest.id);
     const completedCount = progress.currentWordIndex;
-    return quest.words.slice(0, completedCount).map(w => w.word);
+    return [...new Set(quest.words.slice(0, completedCount).map(w => w.word))];
   }, [quest]);
 
   // Entry VO. Phase 1 plays the standard "Tap a card!" prompt; phase 2 (the

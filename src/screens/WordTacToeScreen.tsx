@@ -129,7 +129,7 @@ export function buildMissingLetterChallenge(word: CvcWord): Challenge {
 /** Build a word-picture-match challenge: show the picture, offer the
  *  correct word plus 2 distractor words sampled from the rest of the pool. */
 export function buildWordPictureChallenge(word: CvcWord, pool: CvcWord[]): Challenge {
-  const others = shuffle(pool.filter((w) => w.word !== word.word)).slice(0, 2).map((w) => w.word);
+  const others = shuffle([...new Set(pool.map((w) => w.word))].filter((w) => w !== word.word)).slice(0, 2);
   const options = shuffle([word.word, ...others]);
   return { type: "word-picture-match", word, options, correctIndex: options.indexOf(word.word) };
 }

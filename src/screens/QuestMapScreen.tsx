@@ -24,7 +24,8 @@ import {
 import { getActiveSkinAssets } from "../game/skins";
 import { IS_EVENT_BUILD } from "../game/eventMode";
 import { CVC_QUEST_IDS, CVCC_QUEST_IDS, MAGIC_E_QUEST_IDS, CVVC_QUEST_IDS, ADVANCED_QUEST_IDS } from "../game/questIds";
-import { loadCvccQuests, loadCvvcQuests, loadMagicEQuests, loadAdvancedQuests, areAllImageWordsComplete } from "../game/wordData";
+import { loadCvccQuests, loadCvvcQuests, loadMagicEQuests, loadAdvancedQuests, areAllImageWordsComplete, areImageWordsComplete, hasDecodeWords } from "../game/wordData";
+import { HAS_STAFF_TOOLS } from "../game/staffTools";
 import heroImg from "../assets/wiggle_woo_hero_stance.png";
 import badgeLogo from "../assets/wigglewoos_word_quest_badge-logo.png";
 import trophyIcon from "../assets/trophy.png";
@@ -174,7 +175,10 @@ function getQuestTypeLockState(): { id: QuestType; label: string; unlocked: bool
     { id: "ADVANCED", label: "Advanced Reading", unlocked: areAllQuestsComplete([...CVVC_QUEST_IDS]) || isPlacementUnlocked("ADVANCED"), unlockHint: "Complete all Vowel Team quests to unlock" },
   ];
 
-  return raw.map((t) =>
+  // The App Store app lists only tiers a child can actually play; our event
+  // builds keep the "Coming soon" ones as a preview.
+  const listed = HAS_STAFF_TOOLS ? raw : raw.filter((t) => isTierShipped(t.id));
+  return listed.map((t) =>
     isTierShipped(t.id)
       ? t
       : { ...t, unlocked: false, comingSoon: true, unlockHint: "Coming soon!" },
@@ -917,6 +921,10 @@ const QuestMapInner: React.FC<QuestMapScreenProps> = ({
     if (idx <= 0) return true;
     const prevQuestId = tierIds[idx - 1];
     if (loadTrophyProgress(prevQuestId).tier === "full") return true;
+    // Tiers with no-picture words play every vowel's picture words first, and
+    // the no-picture words stay locked until then. So finishing the previous
+    // quest's picture words must open this one, or both stay locked.
+    if (hasDecodeWords(prevQuestId) && areImageWordsComplete(prevQuestId)) return true;
     // Never re-lock a quest a kid already started: before Dec 2026 the next
     // vowel opened at the halfway point, so existing players may be partway
     // through a quest whose previous quest isn't finished yet.

@@ -26,11 +26,13 @@ export const QUEST_CVCC_SHORT_A: Quest = {
     { word: "band", imageKey: "band", letters: ["b", "a", "n", "d"], distractors: ["g"], mode: "image" },
     { word: "sand", imageKey: "sand", letters: ["s", "a", "n", "d"], distractors: ["g", "o"], mode: "image" },
     { word: "mask", imageKey: "mask", letters: ["m", "a", "s", "k"], distractors: [], mode: "image" },
-    { word: "gift", imageKey: "gift", letters: ["g", "i", "f", "t"], distractors: ["n", "e"], mode: "image" },
     { word: "raft", imageKey: "raft", letters: ["r", "a", "f", "t"], distractors: ["l", "u"], mode: "image" },
+    { word: "land", imageKey: "land", letters: ["l", "a", "n", "d"], distractors: ["p", "o"], mode: "decode" },
     { word: "fast", imageKey: "fast", letters: ["f", "a", "s", "t"], distractors: [], mode: "decode" },
     { word: "last", imageKey: "last", letters: ["l", "a", "s", "t"], distractors: ["n"], mode: "decode" },
-    { word: "land", imageKey: "land", letters: ["l", "a", "n", "d"], distractors: ["p", "o"], mode: "decode" },
+    // Repeat of an earlier picture word, now without its picture: there is no
+    // other recorded short-a blend. Swap for a new word once one is recorded.
+    { word: "lamp", imageKey: "lamp", letters: ["l", "a", "m", "p"], distractors: ["n", "o"], mode: "decode" },
     { word: "damp", imageKey: "damp", letters: ["d", "a", "m", "p"], distractors: [], mode: "decode" },
     { word: "task", imageKey: "task", letters: ["t", "a", "s", "k"], distractors: [], mode: "decode" },
     { word: "mast", imageKey: "mast", letters: ["m", "a", "s", "t"], distractors: [], mode: "decode" },
@@ -110,7 +112,8 @@ export const QUEST_CVCC_SHORT_U: Quest = {
     { word: "dunk", imageKey: "dunk", letters: ["d", "u", "n", "k"], distractors: [], mode: "decode" },
     { word: "hung", imageKey: "hung", letters: ["h", "u", "n", "g"], distractors: ["t"], mode: "decode" },
     { word: "dusk", imageKey: "dusk", letters: ["d", "u", "s", "k"], distractors: ["n", "o"], mode: "decode" },
-    { word: "junk", imageKey: "junk", letters: ["j", "u", "n", "k"], distractors: ["b", "a"], mode: "decode" },
+    // Repeat of word 1 without its picture — "junk" has no recording yet.
+    { word: "jump", imageKey: "jump", letters: ["j", "u", "m", "p"], distractors: ["b", "a"], mode: "decode" },
   ],
 };
 

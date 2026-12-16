@@ -254,6 +254,11 @@ function getTierForQuest(questId: string): string | null {
   return null;
 }
 
+/** True if the quest includes no-picture ("decode") words */
+export function hasDecodeWords(questId: string): boolean {
+  return questRegistry.get(questId)?.words.some((w) => w.mode === "decode") ?? false;
+}
+
 /** Check if a quest's image words are all completed */
 export function areImageWordsComplete(questId: string): boolean {
   const quest = questRegistry.get(questId);

@@ -34,7 +34,6 @@ import {
   getImageWords,
   getDecodeWords,
   getNextAutoAdvanceQuest,
-  areImageWordsComplete,
 } from "./game/wordData";
 import { DEFAULT_QUEST_ID } from "./game/questIds";
 import { QUEST_ENVIRONMENT_MAP, ENVIRONMENTS } from "./game/exploreData";
@@ -91,6 +90,7 @@ import { useGuidedDemo } from "./hooks/useGuidedDemo";
 import { STAGE_DEMO_STEPS } from "./game/guidedDemoSteps";
 import type { GuidedDemoStep } from "./game/guidedDemoSteps";
 import { IS_EVENT_BUILD } from "./game/eventMode";
+import { HAS_STAFF_TOOLS } from "./game/staffTools";
 import { getVersusWords, getFreeExploreWttWords } from "./versus/versusWords";
 import { CVCC_QUESTS } from "./game/wordData.cvcc";
 
@@ -114,13 +114,14 @@ const SHIPPED_PLACEMENT_TIERS = (IS_EVENT_BUILD || IS_KIOSK_BUILD) ? ["CVC", "CV
 //     entry point on the map — kids at a walk-up event (e.g. Oct 3rd) can
 //     freely choose solo Word-Tac-Toe or versus themselves, without needing
 //     the presenter to manually seat every pair.
-//   - Standard build: "Play with a Friend" only, no hidden menu — a random
-//     App Store family would never find a hidden triple-tap corner.
+//   - Standard build: "Play with a Friend" only, and only on our own tablets
+//     (HAS_STAFF_TOOLS) — hidden in the App Store app, where a family has no
+//     relay to connect to.
 // Every path still needs the exact same thing: a computer on the same
 // Wi-Fi running the relay (tools/event-relay) — none of this removes that
 // requirement, it only changes how a player reaches the join screen.
 const SUPPORTS_PRESENTER_MENU = IS_EVENT_BUILD || IS_KIOSK_BUILD;
-const SUPPORTS_PLAY_WITH_FRIEND_SCREEN = IS_EVENT_BUILD || !IS_KIOSK_BUILD;
+const SUPPORTS_PLAY_WITH_FRIEND_SCREEN = HAS_STAFF_TOOLS && !IS_KIOSK_BUILD;
 const IS_STANDARD_BUILD = !IS_EVENT_BUILD && !IS_KIOSK_BUILD;
 const WordTacToeVersusScreen = lazy(() => import("./screens/WordTacToeVersusScreen"));
 const EventMenu = SUPPORTS_PRESENTER_MENU ? lazy(() => import("./components/EventMenu")) : null;
@@ -272,7 +273,9 @@ export default function App() {
   const [activeQuest, setActiveQuest] = useState<Quest | null>(resolvedInitial);
   const [wordIndex, setWordIndex] = useState<number>(0);
   // All 16 words passed to screens — decode gating handled in QuestMapScreen
-  void getImageWords; void getDecodeWords;
+  void getDecodeWords;
+  // Quest whose last picture word was just finished; consumed on the map.
+  const pendingAutoAdvanceFrom = useRef<string | null>(null);
 
   // Kiosk mode: index into KIOSK_WORD_INDICES for the current child's session
   const [kioskStep, setKioskStep] = useState(0);
@@ -417,24 +420,13 @@ export default function App() {
         setArrivedFromWord(completedWordIndex);
         setTimeout(checkChallengeUnlock, 300);
 
-        // Check if image words for this quest are now complete → record + auto-advance
-        setTimeout(() => {
-          if (areImageWordsComplete(activeQuest.id)) {
-            const next = getNextAutoAdvanceQuest(activeQuest.id);
-            if (next) {
-              ensureQuestLoaded(next.questId).then(() => {
-                const nextQuest = getQuestById(next.questId);
-                if (nextQuest) {
-                  setActiveQuest(nextQuest);
-                  saveGlobalProgress({ activeQuestId: next.questId });
-                  setArrivedFromWord(null);
-                  setWordIndex(0);
-                  setMapRevision((r) => r + 1);
-                }
-              });
-            }
-          }
-        }, 500);
+        // That was this quest's LAST picture word → move to the next vowel
+        // once we're back on the map (see the effect below). Only on that
+        // exact word, so later no-picture words don't hop between quests.
+        const pictureWordCount = getImageWords(activeQuest).words.length;
+        if (completedWordIndex + 1 === pictureWordCount) {
+          pendingAutoAdvanceFrom.current = activeQuest.id;
+        }
 
         // Checkpoints after word 4 and 12. The helper returns the earliest
         // pending checkpoint that the player has reached — handles both
@@ -509,6 +501,30 @@ export default function App() {
     },
     [activeQuest?.id, kioskStep, triggerCelebration]
   );
+
+  // ---- Auto-advance after a quest's last picture word ----
+  // Waits for the map so a Cross-Match or Trophy Room shown in between keeps
+  // its own quest (the trophy must go to the quest that earned it).
+  useEffect(() => {
+    if (route !== "map" || !pendingAutoAdvanceFrom.current) return;
+    const timer = setTimeout(() => {
+      const fromId = pendingAutoAdvanceFrom.current;
+      pendingAutoAdvanceFrom.current = null;
+      if (!fromId || fromId !== activeQuest?.id) return;
+      const next = getNextAutoAdvanceQuest(fromId);
+      if (!next) return;
+      ensureQuestLoaded(next.questId).then(() => {
+        const nextQuest = getQuestById(next.questId);
+        if (!nextQuest) return;
+        setActiveQuest(nextQuest);
+        saveGlobalProgress({ activeQuestId: next.questId });
+        setArrivedFromWord(null);
+        setWordIndex(0);
+        setMapRevision((r) => r + 1);
+      });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [route, activeQuest?.id]);
 
   // ---- Restart current quest ----
   const handleRestartQuest = useCallback(() => {
@@ -1450,12 +1466,12 @@ export default function App() {
         </button>
       )}
 
-      <DemoResetZone onReset={handleDemoReset} />
+      {HAS_STAFF_TOOLS && <DemoResetZone onReset={handleDemoReset} />}
       {SUPPORTS_PRESENTER_MENU && EventMenuZone ? (
         <Suspense fallback={null}><EventMenuZone onOpen={handleOpenEventMenu} /></Suspense>
-      ) : (
+      ) : HAS_STAFF_TOOLS ? (
         <GuidedDemoStartZone onStart={handleStartGuidedDemo} />
-      )}
+      ) : null}
       {SUPPORTS_PRESENTER_MENU && EventMenu && eventMenuOpen && (
         <Suspense fallback={null}>
           <EventMenu
