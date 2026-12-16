@@ -280,7 +280,7 @@ const VOLCANO_ENV: EnvironmentConfig = {
             unlockAt: 5,
             question: {
               prompt: "Why does lava glow?",
-              choices: ["Because it's so hot", "Because it's cold", "Because it's wet"],
+              choices: ["Because it's hot", "Because it's cold", "Because it's wet"],
               correctIndex: 0,
             },
           },
@@ -834,7 +834,7 @@ const VILLAGE_ENV: EnvironmentConfig = {
             audioSrc: "/assets/discovery rooms/DiscoverRoomFacts_take2/file134_DesignsByBee_ShellHomes_take2.wav",
             unlockAt: 5,
             question: {
-              prompt: "What is a clam's shell like?",
+              prompt: "What is a clam shell like?",
               choices: ["Its house", "A boat", "A hat"],
               correctIndex: 0,
             },
@@ -1133,7 +1133,7 @@ const TECH_CITY_ENV: EnvironmentConfig = {
             audioSrc: "/assets/discovery rooms/DiscoverRoomFacts_take2/file155_DesignsByBee_Clockwork_take2.wav",
             unlockAt: 7,
             question: {
-              prompt: "What did old clocks use before batteries?",
+              prompt: "What did clocks use before batteries?",
               choices: ["Gears", "Solar panels", "Water"],
               correctIndex: 0,
             },
@@ -1557,7 +1557,7 @@ const GLASS_DOME_ENV: EnvironmentConfig = {
             id: "germination",
             name: "Germination",
             emoji: "\u{1F331}",
-            core: "When a seed gets water, it starts to grow! A root goes down, and a stem grows up.",
+            core: "When a seed gets water, it starts to grow! A root grows down, and a stem grows up.",
             audioSrc: "/assets/discovery rooms/DiscoverRoomFacts_take2/file183_DesignsByBee_Germination_take2.wav",
             unlockAt: 2,
             question: {

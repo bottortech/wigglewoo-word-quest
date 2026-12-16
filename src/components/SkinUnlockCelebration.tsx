@@ -4,6 +4,7 @@
 // WiggleWoo's Word Quest
 // =============================================
 
+import ReadAlongText from "./ReadAlongText";
 import React, { useState, useEffect } from "react";
 import { SKIN_REGISTRY, setActiveSkin } from "../game/skins";
 import { playEvent } from "../audio/SoundEffects";
@@ -64,7 +65,7 @@ const SkinUnlockCelebration: React.FC<SkinUnlockCelebrationProps> = ({
         </div>
 
         {/* Title */}
-        <h1 className="skin-unlock__title">New Outfit Unlocked!</h1>
+        <h1 className="skin-unlock__title"><ReadAlongText clip="discover-skin-unlocked" text="New Outfit Unlocked!" /></h1>
 
         {/* Skin name */}
         <p className="skin-unlock__skin-name">{skinLabel}</p>

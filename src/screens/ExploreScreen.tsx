@@ -235,6 +235,7 @@ const FactPanelSheet: React.FC<{
                   <span className="fact-expanded__name">{activeItem.name}</span>
                 </div>
                 <FactNarration
+                  factId={activeItem.id}
                   text={activeItem.core}
                   titleText={activeItem.name}
                   audioSrc={activeItem.audioSrc}
@@ -253,7 +254,7 @@ const FactPanelSheet: React.FC<{
               </div>
               <div className="fact-expanded__col fact-expanded__col--right">
                 {activeItem.question && questionFactId === activeItem.id ? (
-                  <ComprehensionQuestion question={activeItem.question} onCorrect={handleQuestionCorrect} />
+                  <ComprehensionQuestion factId={activeItem.id} question={activeItem.question} onCorrect={handleQuestionCorrect} />
                 ) : (
                   <div className="fact-expanded__listening">
                     <span className="fact-expanded__listening-emoji">🎧</span>

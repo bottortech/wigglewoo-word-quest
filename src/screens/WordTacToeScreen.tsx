@@ -25,6 +25,7 @@
 // CPU turn — in both builds.
 // =============================================
 
+import ReadAlongText from "../components/ReadAlongText";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CvcWord } from "../game/types";
 import { playWordSound, playSuccessPhrase, playEvent, playWttChoosePiecePhrase } from "../audio/SoundEffects";
@@ -314,7 +315,7 @@ const WordTacToeScreen: React.FC<WordTacToeScreenProps> = ({ words, onComplete, 
   if (!childMark) {
     return (
       <div className="wtt wtt--choose">
-        <h1 className="wtt-choose__title">Choose your piece!</h1>
+        <h1 className="wtt-choose__title"><ReadAlongText clip="wtt-choose-piece" text="Choose your piece!" /></h1>
         <div className="wtt-choose__cards">
           <button
             className="wtt-choose__card wtt-choose__card--x"

@@ -6,6 +6,7 @@
 // Words filtered by current quest vowel selection
 // =============================================
 
+import ReadAlongText from "../components/ReadAlongText";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { CVC_WORD_BANK } from "../game/wordData";
 import { loadQuestProgress, loadTrophyProgress } from "../game/progression";
@@ -517,7 +518,7 @@ const TrophyRoomScreen: React.FC<TrophyRoomScreenProps> = ({
           <div className="trophy-room__celebration-content">
             <div className="trophy-room__starburst" />
             <h2 className="trophy-room__celebration-text">
-              <GoldStar /> Invention Powered Up! <GoldStar />
+              <GoldStar /> <ReadAlongText clip="trophy-all-matched" text="You Found Them All!" /> <GoldStar />
             </h2>
           </div>
         </div>

@@ -4,9 +4,10 @@
 // =============================================
 // Shown once when a player completes all image-mode words
 // for a quest and unlocks Challenge Mode (decode-only).
-// Auto-dismisses after 2s or tap to skip.
+// Auto-dismisses after 3.5s or tap to skip.
 // =============================================
 
+import ReadAlongText from "./ReadAlongText";
 import { useState, useEffect } from "react";
 import { playEvent } from "../audio/SoundEffects";
 import "../styles/challenge-mode.css";
@@ -25,12 +26,12 @@ const ChallengeModeUnlock: React.FC<ChallengeModeUnlockProps> = ({ questTitle, o
     playEvent("decode-unlock");
   }, []);
 
-  // Auto-dismiss after 2s
+  // Auto-dismiss once the recorded line (3.3s) has finished
   useEffect(() => {
     const timer = setTimeout(() => {
       setVisible(false);
       setTimeout(onDismiss, 300); // wait for fade-out
-    }, 2000);
+    }, 3500);
     return () => clearTimeout(timer);
   }, [onDismiss]);
 
@@ -54,8 +55,8 @@ const ChallengeModeUnlock: React.FC<ChallengeModeUnlockProps> = ({ questTitle, o
 
       <div className="challenge-unlock__card">
         <div className="challenge-unlock__icon">🏆</div>
-        <h2 className="challenge-unlock__title">Challenge Mode Unlocked!</h2>
-        <p className="challenge-unlock__subtitle">No pictures — you're leveling up!</p>
+        <h2 className="challenge-unlock__title"><ReadAlongText clip="decode-unlock" text="Challenge Mode Unlocked!" /></h2>
+        <p className="challenge-unlock__subtitle"><ReadAlongText clip="decode-unlock" text="Build words without pictures!" /></p>
         <p className="challenge-unlock__quest">{questTitle}</p>
       </div>
     </div>

@@ -4,6 +4,7 @@
 // WiggleWoo's Word Quest
 // =============================================
 
+import ReadAlongText from "./ReadAlongText";
 import React, { useMemo, useState, useCallback, useEffect } from "react";
 import {
   SKIN_REGISTRY,
@@ -242,7 +243,7 @@ const WardrobeModal: React.FC<WardrobeModalProps> = ({
               <div className="wardrobe-carousel__action">
                 {!displayedSkin.unlocked ? (
                   <span className="wardrobe-carousel__status wardrobe-carousel__status--locked">
-                    🔒 Complete {displayedSkin.roomName} Discovery Room to unlock
+                    🔒 Complete {displayedSkin.roomName} <ReadAlongText clip="wardrobe-locked" text="Discovery Room to unlock" />
                   </span>
                 ) : displayedSkin.skinId === activeSkin ? (
                   <span className="wardrobe-carousel__status wardrobe-carousel__status--equipped">

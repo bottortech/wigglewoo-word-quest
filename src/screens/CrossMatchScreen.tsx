@@ -8,6 +8,7 @@
 // a gentle shake; correct matches lock in. All 4 → short celebration, exit.
 // =============================================
 
+import ReadAlongText from "../components/ReadAlongText";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CvcWord } from "../game/types";
 import {
@@ -470,7 +471,7 @@ const CrossMatchScreen: React.FC<CrossMatchScreenProps> = ({ words, onComplete }
 
       {showCelebration && (
         <div className="cross-match__celebration" aria-live="polite">
-          <span className="cross-match__celebration-text"><GoldStar /> Nice work! <GoldStar /></span>
+          <span className="cross-match__celebration-text"><GoldStar /> <ReadAlongText clip="cross-match-complete" text="All matched up!" /> <GoldStar /></span>
         </div>
       )}
 

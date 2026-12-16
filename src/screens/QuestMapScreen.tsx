@@ -4,6 +4,7 @@
 // WiggleWoo's Word Quest
 // =============================================
 
+import ReadAlongText from "../components/ReadAlongText";
 import React, { useMemo, useState, useEffect, useRef, useCallback, Component } from "react";
 import type { Quest, NodeState } from "../game/types";
 import { FIRST_HALF_WORDS, LESSONS_PER_QUEST } from "../game/types";
@@ -1243,7 +1244,7 @@ const QuestMapInner: React.FC<QuestMapScreenProps> = ({
             {showOnboardingArrow && (
               <div className="onboarding-cue">
                 <div className="onboarding-cue__arrow">▼</div>
-                <div className="onboarding-cue__label">Tap here to start!</div>
+                <div className="onboarding-cue__label"><ReadAlongText clip="onboard-tap-gear" text="Tap the glowing gear to start!" /></div>
               </div>
             )}
           </div>
@@ -1666,8 +1667,8 @@ const QuestMapInner: React.FC<QuestMapScreenProps> = ({
         <div className="decode-unlock-overlay" onClick={handleDecodeStayOnMap}>
           <div className="decode-unlock-modal" onClick={(e) => e.stopPropagation()}>
             <div className="decode-unlock-modal__icon">⭐</div>
-            <h2 className="decode-unlock-modal__title">Challenge Mode Unlocked!</h2>
-            <p className="decode-unlock-modal__subtitle">You can now play without pictures</p>
+            <h2 className="decode-unlock-modal__title"><ReadAlongText clip="decode-unlock" text="Challenge Mode Unlocked!" /></h2>
+            <p className="decode-unlock-modal__subtitle"><ReadAlongText clip="decode-unlock" text="Build words without pictures!" /></p>
             <p className="decode-unlock-modal__desc">You're ready to decode words on your own</p>
             <div className="decode-unlock-modal__buttons">
               <button className="decode-unlock-modal__btn decode-unlock-modal__btn--primary" onClick={handleDecodeStart}>

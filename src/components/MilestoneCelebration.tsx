@@ -15,6 +15,7 @@
 // else is playing audio at that exact transition moment.
 // =============================================
 
+import ReadAlongText from "./ReadAlongText";
 import { useState, useEffect, useRef } from "react";
 import { playEvent, type EventSlug } from "../audio/SoundEffects";
 import { CELEBRATION_TIERS, type CelebrationTier } from "../game/celebrationVariants";
@@ -109,7 +110,7 @@ const MilestoneCelebration: React.FC<MilestoneCelebrationProps> = ({ tier, onDon
         />
       </div>
       <h2 className="milestone-celebration__headline">{variant.headline}</h2>
-      {variant.subtext && <p className="milestone-celebration__subtext">{variant.subtext}</p>}
+      {variant.subtext && <p className="milestone-celebration__subtext"><ReadAlongText clip="discover-complete" text={variant.subtext} /></p>}
     </div>
   );
 };

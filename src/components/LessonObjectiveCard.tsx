@@ -13,6 +13,7 @@
 // follow-up. Phase C will surface mastery badges earned so far.
 // =============================================
 
+import ReadAlongText from "./ReadAlongText";
 import React, { useCallback, useEffect } from "react";
 import type { CvcWord } from "../game/types";
 import { LESSONS_PER_QUEST } from "../game/types";
@@ -91,7 +92,7 @@ const LessonObjectiveCard: React.FC<LessonObjectiveCardProps> = ({
               {exampleWord.word.toUpperCase()}
             </div>
             <div className="lesson-objective__example-listen" aria-hidden="true">
-              🔊 Tap to listen
+              🔊 <ReadAlongText clip="tap-to-listen" text="Tap the word to hear it!" />
             </div>
           </button>
           <div className="lesson-objective__hand" aria-hidden="true">

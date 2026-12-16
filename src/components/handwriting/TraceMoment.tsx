@@ -27,6 +27,7 @@
 // after a short reaction beat.
 // =============================================
 
+import ReadAlongText from "../ReadAlongText";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LETTER_PATHS } from "./letterPaths";
 import { useTraceValidator } from "./useTraceValidator";
@@ -432,7 +433,7 @@ const TraceMoment: React.FC<TraceMomentProps> = ({
         )}
 
         <div className="trace-moment__header">
-          <span className="trace-moment__prompt">Trace the letter</span>
+          <span className="trace-moment__prompt"><ReadAlongText clip="trace-the-letter" text="Trace the letter" /></span>
           {caption && (
             <span className="trace-moment__caption" aria-live="polite">{caption}</span>
           )}

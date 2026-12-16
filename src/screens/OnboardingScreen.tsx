@@ -18,6 +18,7 @@
 // an overlay on the same lab scene → tap it → onComplete.
 // =============================================
 
+import ReadAlongText from "../components/ReadAlongText";
 import { useState, useCallback, useEffect, useLayoutEffect } from "react";
 import PotionGameScreen from "./PotionGameScreen";
 import { QUEST_SHORT_A } from "../game/wordData";
@@ -55,13 +56,17 @@ const GUIDE_INSTRUCTIONS = [
   `Last one — tap the ${TUTORIAL_LETTERS[2]?.toUpperCase()} potion!`,
 ];
 
+/** Recordings of GUIDE_INSTRUCTIONS, in the same order. */
+const GUIDE_CLIPS = ["onboarding-tap-c", "onboarding-tap-a", "onboarding-tap-t"];
+
 /** Guide overlay — instruction text + a pulsing highlight ring + hand
  *  pointer, positioned over the real potion bottle for the current target
  *  letter via `[data-potion-letter]` (not aria-label, which stays reserved
  *  for accessibility). Purely visual: never intercepts taps. */
-const TutorialGuideOverlay: React.FC<{ letter: string | null; instruction: string }> = ({
+const TutorialGuideOverlay: React.FC<{ letter: string | null; instruction: string; clip: string }> = ({
   letter,
   instruction,
+  clip,
 }) => {
   const [rect, setRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
 
@@ -95,7 +100,7 @@ const TutorialGuideOverlay: React.FC<{ letter: string | null; instruction: strin
 
   return (
     <div className="onboarding-guide" aria-hidden="true">
-      <div className="onboarding-guide__instruction">{instruction}</div>
+      <div className="onboarding-guide__instruction"><ReadAlongText clip={clip} text={instruction} /></div>
       {rect && (
         <>
           <div
@@ -179,6 +184,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
         <TutorialGuideOverlay
           letter={guideIndex !== null ? TUTORIAL_LETTERS[guideIndex] : null}
           instruction={guideIndex !== null ? GUIDE_INSTRUCTIONS[guideIndex] : ""}
+          clip={guideIndex !== null ? GUIDE_CLIPS[guideIndex] : ""}
         />
       )}
       {readyToContinue && (

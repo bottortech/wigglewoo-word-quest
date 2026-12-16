@@ -1,0 +1,13 @@
+/* Read-along highlighting: the word being spoken lights up. Colour and
+   underline only, never size or weight, so lines can't re-wrap mid-sentence. */
+.read-along__word {
+  border-radius: 0.25em;
+}
+
+.read-along__word--active {
+  background-color: #ffe27a;
+  box-shadow: 0 0 0 0.12em #ffe27a;
+  color: #3a2200;
+  -webkit-text-fill-color: #3a2200;
+  text-shadow: none;
+}

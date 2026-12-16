@@ -95,6 +95,59 @@ function play(channel: Channel, src: string, volume: number): void {
   audio.src = src;
   audio.volume = volume;
   audio.play().catch(() => {});
+  const slug = clipSlug(src);
+  channelClip.set(channel, slug);
+  clipListeners.forEach((listener) => listener(slug, audio));
+}
+
+// ---- Read-along support: lets on-screen text follow the clip being spoken ----
+
+const channelClip = new Map<Channel, string>();
+const clipListeners = new Set<(slug: string, audio: HTMLAudioElement) => void>();
+
+/** "/assets/audio/events/onboard-intro.m4a" -> "onboard-intro" */
+function clipSlug(src: string): string {
+  return (src.split("/").pop() ?? "").replace(/\.[a-z0-9]+$/i, "");
+}
+
+/**
+ * Reports playback position (seconds) whenever the clip `slug` is playing on
+ * the phrase or event channel, and null when it stops. Also picks up a clip
+ * that was already playing. Returns an unsubscribe function.
+ */
+export function watchClip(slug: string, onTime: (seconds: number | null) => void): () => void {
+  let frame = 0;
+  const follow = (audio: HTMLAudioElement) => {
+    cancelAnimationFrame(frame);
+    const src = audio.src;
+    let started = false;
+    const tick = () => {
+      // Paused before it has started just means play() is still loading;
+      // paused afterwards means it was stopped.
+      if (audio.src !== src || audio.ended || audio.error || (started && audio.paused)) {
+        onTime(null);
+        return;
+      }
+      if (!audio.paused) {
+        started = true;
+        onTime(audio.currentTime);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    tick();
+  };
+  const listener = (started: string, audio: HTMLAudioElement) => {
+    if (started === slug) follow(audio);
+  };
+  clipListeners.add(listener);
+  for (const channel of ["phrase", "event"] as const) {
+    const audio = channel === "phrase" ? phraseAudio : eventAudio;
+    if (audio && !audio.paused && !audio.ended && channelClip.get(channel) === slug) follow(audio);
+  }
+  return () => {
+    clipListeners.delete(listener);
+    cancelAnimationFrame(frame);
+  };
 }
 
 let lastPhraseSrc = "";
@@ -352,6 +405,11 @@ export function waitForLetterDone(): Promise<void> {
  */
 export function waitForWordDone(): Promise<void> {
   return waitForChannelDone(wordAudio, 2500);
+}
+
+/** Resolves when the event channel finishes (or immediately if idle). */
+export function waitForEventDone(): Promise<void> {
+  return waitForChannelDone(eventAudio, 5000);
 }
 
 function waitForChannelDone(audio: HTMLAudioElement | null, fallbackMs: number): Promise<void> {

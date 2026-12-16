@@ -12,6 +12,7 @@
 // short, picture-first text a pre-reader can follow.
 // =============================================
 
+import ReadAlongText from "./ReadAlongText";
 import { useState, useEffect, useMemo } from "react";
 import wigglewooHero from "../assets/wiggle_woo_hero_stance.png";
 import trophyImg from "../assets/trophy.png";
@@ -62,7 +63,7 @@ const QuestCompleteCelebration: React.FC<QuestCompleteCelebrationProps> = ({ onD
       <StarConfetti count={56} seed={59} />
 
       <div className="quest-finale__stack">
-        <h2 className="quest-finale__title">Quest Complete!</h2>
+        <h2 className="quest-finale__title"><ReadAlongText clip="v1-quest-complete" text="Quest Complete!" /></h2>
         <p className="quest-finale__subtitle">You finished all 5 quests!</p>
 
         <div className="quest-finale__hero">
@@ -82,7 +83,7 @@ const QuestCompleteCelebration: React.FC<QuestCompleteCelebrationProps> = ({ onD
           ))}
         </div>
 
-        <p className="quest-finale__hint">Tap an island to explore a Discovery Room!</p>
+        <p className="quest-finale__hint"><ReadAlongText clip="v1-quest-complete" text="Tap an island to explore a Discovery Room!" /></p>
       </div>
     </div>
   );
