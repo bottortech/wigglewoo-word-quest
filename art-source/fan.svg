@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <defs>
+    <radialGradient id="blade" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#8fe0ff"/><stop offset="0.55" stop-color="#3fa9e8"/><stop offset="1" stop-color="#1f74c4"/>
+    </radialGradient>
+    <radialGradient id="hub" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#ffd08a"/><stop offset="0.6" stop-color="#ff9a3c"/><stop offset="1" stop-color="#e0661c"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9aa9b8"/><stop offset="0.35" stop-color="#eef3f7"/><stop offset="0.7" stop-color="#b9c6d2"/><stop offset="1" stop-color="#8796a6"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5cc0f2"/><stop offset="1" stop-color="#1f74c4"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#e9f8ff" stop-opacity="0.55"/><stop offset="1" stop-color="#e9f8ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- ground shadow -->
+  <ellipse cx="600" cy="1120" rx="330" ry="38" fill="#000" opacity="0.13"/>
+  <!-- base -->
+  <ellipse cx="600" cy="1085" rx="300" ry="62" fill="#165e9f" stroke="#1d2b3a" stroke-width="12"/>
+  <path d="M300 1060 Q300 990 600 985 Q900 990 900 1060 Q900 1112 600 1115 Q300 1112 300 1060Z" fill="url(#base)" stroke="#1d2b3a" stroke-width="12"/>
+  <ellipse cx="510" cy="1025" rx="120" ry="16" fill="#fff" opacity="0.35"/>
+  <!-- buttons -->
+  <g stroke="#1d2b3a" stroke-width="8">
+    <rect x="690" y="1022" width="46" height="30" rx="10" fill="#ff9a3c"/>
+    <rect x="750" y="1026" width="46" height="30" rx="10" fill="#ffd35c"/>
+  </g>
+  <!-- neck -->
+  <rect x="560" y="830" width="80" height="185" rx="34" fill="url(#metal)" stroke="#1d2b3a" stroke-width="12"/>
+  <!-- motor behind cage -->
+  
+  <!-- cage back glow -->
+  <circle cx="600" cy="460" r="372" fill="url(#glow)"/>
+  <!-- blades -->
+  <g transform="translate(600 460)" stroke="#1d2b3a" stroke-width="11" stroke-linejoin="round">
+    <g transform="rotate(20)"><path d="M0 -40 C 95 -60 150 -220 95 -300 C 45 -360 -60 -340 -70 -250 C -78 -170 -40 -80 0 -40Z" fill="url(#blade)"/></g>
+    <g transform="rotate(140)"><path d="M0 -40 C 95 -60 150 -220 95 -300 C 45 -360 -60 -340 -70 -250 C -78 -170 -40 -80 0 -40Z" fill="url(#blade)"/></g>
+    <g transform="rotate(260)"><path d="M0 -40 C 95 -60 150 -220 95 -300 C 45 -360 -60 -340 -70 -250 C -78 -170 -40 -80 0 -40Z" fill="url(#blade)"/></g>
+  </g>
+  <!-- blade shine -->
+  <g transform="translate(600 460)" fill="#fff" opacity="0.45">
+    <g transform="rotate(20)"><path d="M-30 -250 C -25 -300 30 -320 60 -300 C 20 -290 -5 -260 -10 -215Z"/></g>
+    <g transform="rotate(140)"><path d="M-30 -250 C -25 -300 30 -320 60 -300 C 20 -290 -5 -260 -10 -215Z"/></g>
+    <g transform="rotate(260)"><path d="M-30 -250 C -25 -300 30 -320 60 -300 C 20 -290 -5 -260 -10 -215Z"/></g>
+  </g>
+  <!-- cage wires -->
+  <g transform="translate(600 460)" fill="none" stroke="#5d6f82" stroke-width="7" stroke-linecap="round" opacity="0.9">
+    <circle r="250"/><circle r="140"/>
+    <g id="spokes">
+      <line x1="0" y1="-95" x2="0" y2="-360"/><line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(22.5)"/>
+      <line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(45)"/><line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(67.5)"/>
+      <line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(90)"/><line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(112.5)"/>
+      <line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(135)"/><line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(157.5)"/>
+      <line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(180)"/><line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(202.5)"/>
+      <line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(225)"/><line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(247.5)"/>
+      <line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(270)"/><line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(292.5)"/>
+      <line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(315)"/><line x1="0" y1="-95" x2="0" y2="-360" transform="rotate(337.5)"/>
+    </g>
+  </g>
+  <!-- cage rim -->
+  <circle cx="600" cy="460" r="368" fill="none" stroke="#1d2b3a" stroke-width="34"/>
+  <circle cx="600" cy="460" r="368" fill="none" stroke="url(#metal)" stroke-width="20"/>
+  <path d="M330 250 A 368 368 0 0 1 520 105" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+  <rect x="545" y="815" width="110" height="44" rx="18" fill="url(#metal)" stroke="#1d2b3a" stroke-width="12"/>
+  <!-- hub -->
+  <circle cx="600" cy="460" r="92" fill="url(#hub)" stroke="#1d2b3a" stroke-width="12"/>
+  <circle cx="600" cy="460" r="34" fill="#ffb867" stroke="#1d2b3a" stroke-width="8"/>
+  <ellipse cx="570" cy="425" rx="30" ry="18" fill="#fff" opacity="0.6" transform="rotate(-30 570 425)"/>
+</svg>
