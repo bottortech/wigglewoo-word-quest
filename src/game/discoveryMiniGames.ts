@@ -236,7 +236,7 @@ export const THEME_CONFIGS: Record<RoomTheme, ThemeConfig> = {
       binImage: "/assets/discovery rooms/rumble-peak-volcano/pit.png",
       itemType: "rock",
       itemEmoji: "🪨",
-      itemImage: "/assets/discovery rooms/rumble-peak-volcano/volcanic-rocks-1.png",
+      itemImage: "/assets/discovery rooms/rumble-peak-volcano/volcanic-rock-2.png",
       bgClass: "mg-bg--volcano",
     },
     accentColor: "#FF6D00",

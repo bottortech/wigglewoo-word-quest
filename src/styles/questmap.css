@@ -2863,11 +2863,13 @@
 .onboarding-cue {
   position: absolute;
   top: -70px;
-  left: 50%;
-  transform: translateX(-50%);
+  /* Anchored to WiggleWoo's left edge and growing rightward (not centered):
+     the cue only shows for a first-time player at gear 1, which sits near
+     the map's left edge, and a centered label was clipped there. */
+  left: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 2px;
   pointer-events: none;
   z-index: 55;
@@ -2875,6 +2877,8 @@
 
 /* Bouncing arrow */
 .onboarding-cue__arrow {
+  width: 80px; /* = .map-wigglewoo__img width, keeps the arrow over WiggleWoo */
+  text-align: center;
   font-size: clamp(24px, 5vw, 36px);
   color: #FFD54F;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));

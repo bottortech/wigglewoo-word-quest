@@ -309,7 +309,7 @@ const VOLCANO_ENV: EnvironmentConfig = {
     },
     {
       id: "volcanic-rocks",
-      src: "/assets/discovery rooms/rumble-peak-volcano/volcanic-rocks-1.png",
+      src: "/assets/discovery rooms/rumble-peak-volcano/volcanic-rock-2.png",
       x: 15,
       y: 92,
       width: 26,
