@@ -821,7 +821,13 @@ export default function App() {
     }
 
     if (wonTrophy || trophyPhase === 2) {
-      triggerCelebration("trophy", afterTrophy, "celebrate-milestone-trophy");
+      // Halfway trophy (phase 1) gets its own voice line; the full trophy
+      // keeps the big "You earned a trophy!" line.
+      triggerCelebration(
+        "trophy",
+        afterTrophy,
+        trophyPhase === 2 ? "celebrate-milestone-trophy" : "celebrate-milestone-trophy-half"
+      );
     } else {
       afterTrophy();
     }

@@ -193,3 +193,23 @@
   .milestone-celebration__headline,
   .milestone-celebration__subtext { animation: none; }
 }
+
+/* ==========================================
+   NO-OVERLAY MODE (all tiers)
+   Celebrations play over the live gameplay screen — sparkles + confetti
+   only. No dimming/brightening backdrop on any tier (overrides the tier
+   gradients above). The bigger tiers still accept a tap to skip ahead,
+   exactly as before; the quick "activity" tier lets taps fall through so
+   the screen's own Continue button works immediately.
+   ========================================== */
+.milestone-celebration,
+.milestone-celebration--room,
+.milestone-celebration--quest-unlock,
+.milestone-celebration--unlock,
+.milestone-celebration--trophy {
+  background: transparent;
+}
+
+.milestone-celebration--activity {
+  pointer-events: none;
+}

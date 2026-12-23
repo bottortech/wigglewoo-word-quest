@@ -6,7 +6,6 @@
 // Words filtered by current quest vowel selection
 // =============================================
 
-import ReadAlongText from "../components/ReadAlongText";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { CVC_WORD_BANK } from "../game/wordData";
 import { loadQuestProgress, loadTrophyProgress } from "../game/progression";
@@ -23,7 +22,6 @@ import { getActiveSkinAssets } from "../game/skins";
 import { playTapCardPhrase, playMatchPhrase, playEvent, playWordSound } from "../audio/SoundEffects";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import "../styles/trophyroom.css";
-import { GoldStar } from "../components/celebration/CelebrationKit";
 
 interface TrophyRoomScreenProps {
   vowelId: VowelId;
@@ -512,17 +510,9 @@ const TrophyRoomScreen: React.FC<TrophyRoomScreenProps> = ({
       </div>
       </div>{/* End stage wrapper */}
 
-      {/* Celebration overlay */}
-      {showCelebration && (
-        <div className="trophy-room__celebration">
-          <div className="trophy-room__celebration-content">
-            <div className="trophy-room__starburst" />
-            <h2 className="trophy-room__celebration-text">
-              <GoldStar /> <ReadAlongText clip="trophy-all-matched" text="You Found Them All!" /> <GoldStar />
-            </h2>
-          </div>
-        </div>
-      )}
+      {/* All-matched celebration plays in place on the trophy itself
+          (.trophy-room__trophy-area--celebrating) — no full-screen overlay.
+          The "trophy-all-matched" voice line still plays (see effect above). */}
 
       {/* Word Archive Modal */}
       {showArchive && (

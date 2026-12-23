@@ -20,6 +20,10 @@
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
+  /* Size container so the columns below can size their items from the
+   * stage's real width/height (cqw/cqh) — the background is stretch-fit,
+   * so the painted panels always sit at the same % of the stage. */
+  container-type: size;
 }
 
 /* The columns wrapper is just a passthrough container — each column
@@ -31,45 +35,45 @@
 }
 
 /* Word & picture columns are positioned absolutely so they fall *inside*
- * the panels painted into the background image. The column box spans the
- * usable content area — below the WORDS/PICTURES header pill down to the
- * panel's inner bottom edge (not the painted panel's outer/floor edge,
- * which sits lower than where cards should ever reach) — and centers its
- * item group vertically within that box, so a 3-item or 4-item round both
- * sit around the content area's middle instead of hugging the top or
- * drifting toward the floor. Centered horizontally, fixed gap between
- * items. Coordinates measured against the 1536x1024 background:
- *   WORDS panel interior  ≈ x 34–53%, y 34–94%  → center 43.5%
- *   PICTURES panel interior ≈ x 57–77%, y 34–94%  → center 67%
+ * the panels painted into the background image. Both columns share the
+ * same box, item height and gap, so word N and picture N sit on the same
+ * row and both groups are evenly spaced and vertically centered.
+ * Panel interiors, measured as % of the (stretch-fit) stage — identical
+ * on iPhone and iPad because the image is stretched, not cropped:
+ *   WORDS panel interior    ≈ x 29.2–48.4%, y 28.4–86.2% → center 38.8%
+ *   PICTURES panel interior ≈ x 54.0–73.6%, y 28.4–86.2% → center 63.8%
+ * The column box (y 30.5–85%) leaves padding below the header pill and
+ * above the panel's bottom border.
+ *   --cm-h   item height: 21% of the box height (4 items + 3 gaps fill it
+ *            on short/wide phones), capped at 42% of the 15%-wide column
+ *            so pills keep their tablet proportions on taller screens.
+ *   --cm-gap even spacing: the leftover height split 3 ways, capped at
+ *            35% of an item so tall screens get a centered group instead
+ *            of items flung to the panel edges.
  */
 .cross-match__column {
   position: absolute;
-  top: 33%;
-  bottom: 10%;
+  top: 30.5%;
+  bottom: 15%;
+  width: 15%;
+  transform: translateX(-50%);
+  --cm-box: 54.5cqh;
+  --cm-h: min(calc(var(--cm-box) * 0.21), calc(15cqw * 0.42));
+  --cm-gap: min(calc((var(--cm-box) - 4 * var(--cm-h)) / 3), calc(var(--cm-h) * 0.35));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: var(--cm-gap);
   z-index: 2;
 }
 
 .cross-match__column--words {
-  /* Pulled left so the pills sit deep inside the painted WORDS panel
-   * (panel-interior center ≈ 39–40% of stage width). Narrower than before
-   * so the gold pills get more breathing room from the neon panel border. */
-  left: 37%;
-  width: 15%;
-  transform: translateX(-50%);
-  gap: calc(10px * var(--uv));
+  left: 38.8%;
 }
 
 .cross-match__column--pictures {
-  /* Nudged left + tighter spacing so all 4 tiles fit cleanly inside the
-   * painted PICTURES panel and the bottom one isn't crowding the floor. */
-  left: 65%;
-  width: 15%;
-  transform: translateX(-50%);
-  gap: calc(6px * var(--uv));
+  left: 63.8%;
 }
 
 /* Word card — gold pill. Width fills the column so 4 stack neatly inside
@@ -80,7 +84,10 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: calc(8px * var(--uv)) calc(14px * var(--u));
+  height: var(--cm-h);
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  padding: 0 calc(14px * var(--u));
   background: linear-gradient(180deg, #FFE08A 0%, #FFB940 100%);
   border: calc(2.5px * var(--u)) solid #b8892a;
   border-radius: calc(16px * var(--u));
@@ -121,7 +128,8 @@
 }
 
 .cross-match__word-text {
-  font-size: calc(20px * var(--u));
+  font-size: min(calc(20px * var(--u)), calc(var(--cm-h) * 0.42));
+  line-height: 1;
   font-weight: 900;
   color: #3e2c0e;
   letter-spacing: calc(2px * var(--u));
@@ -134,8 +142,10 @@
  * to land precisely. */
 .cross-match__picture-card {
   position: relative;
-  width: calc(56px * var(--u));
-  height: calc(56px * var(--u));
+  width: var(--cm-h);
+  height: var(--cm-h);
+  box-sizing: border-box;
+  flex: 0 0 auto;
   background: rgba(255, 252, 240, 0.92);
   border: calc(2px * var(--u)) solid #b8892a;
   border-radius: calc(11px * var(--u));
@@ -153,10 +163,12 @@
 .cross-match__picture-card::before {
   content: "";
   position: absolute;
-  top: calc(-10px * var(--u));
-  right: calc(-10px * var(--u));
-  bottom: calc(-10px * var(--u));
-  left: calc(-10px * var(--u));
+  /* Scales with the tile so the ring never reaches the panel border or
+   * the next tile's ring. */
+  top: calc(var(--cm-h) * -0.1);
+  right: calc(var(--cm-h) * -0.1);
+  bottom: calc(var(--cm-h) * -0.1);
+  left: calc(var(--cm-h) * -0.1);
   border: calc(2px * var(--u)) dashed rgba(255, 224, 138, 0.28);
   border-radius: 50%;
   pointer-events: none;

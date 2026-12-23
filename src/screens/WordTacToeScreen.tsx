@@ -75,6 +75,15 @@ function checkWinner(board: Cell[]): Cell {
   return null;
 }
 
+/** The three squares of the completed line, for the board highlight. */
+function winningLine(board: Cell[]): number[] {
+  for (const line of LINES) {
+    const [a, b, c] = line;
+    if (board[a] && board[a] === board[b] && board[a] === board[c]) return line;
+  }
+  return [];
+}
+
 function findWinningMove(board: Cell[], player: Mark): number | null {
   for (let i = 0; i < board.length; i++) {
     if (board[i] !== null) continue;
@@ -342,6 +351,7 @@ const WordTacToeScreen: React.FC<WordTacToeScreenProps> = ({ words, onComplete, 
   }
 
   // ---- Screen 2: the board ----
+  const winCells = result === "win" || result === "lose" ? winningLine(board) : [];
   return (
     <div className="wtt">
       {streak >= 2 && (
@@ -362,6 +372,7 @@ const WordTacToeScreen: React.FC<WordTacToeScreenProps> = ({ words, onComplete, 
                     "wtt__cell",
                     cell ? "wtt__cell--filled" : "wtt__cell--empty",
                     activeCell === i ? "wtt__cell--active" : "",
+                    winCells.includes(i) ? "wtt__cell--win" : "",
                   ].filter(Boolean).join(" ")}
                   onClick={() => handleCellTap(i)}
                   disabled={cell !== null || turn !== "child" || result !== null}
@@ -378,7 +389,25 @@ const WordTacToeScreen: React.FC<WordTacToeScreenProps> = ({ words, onComplete, 
             Three internal states: idle (waiting for a tap), the active
             challenge, and a brief "Correct!" pause before the mark places. */}
         <div className="wtt__panel">
-          {correctFeedback ? (
+          {result ? (
+            // Game over — shown right in the side panel (same pattern as the
+            // versus screen) so the board and its winning line stay visible.
+            // No full-screen dim/fade overlay.
+            <div className="wtt__panel-result" aria-live="polite">
+              <img
+                src={MARK_ASSET[result === "lose" ? cpuMark! : childMark]}
+                alt=""
+                className="wtt__panel-result-mascot"
+                draggable={false}
+              />
+              <span className="wtt__panel-result-name">
+                {result === "win" ? <><GoldStar /> {resultText} <GoldStar /></> : resultText}
+              </span>
+              <button className="wtt__continue-btn" onClick={handleContinue} aria-label="Continue">
+                <img src={continueQuestBtn} alt="Continue" draggable={false} />
+              </button>
+            </div>
+          ) : correctFeedback ? (
             <div className="wtt__panel-feedback wtt__panel-feedback--correct">
               <span className="wtt__panel-feedback-icon">✅</span>
               <span>Correct!</span>
@@ -444,17 +473,6 @@ const WordTacToeScreen: React.FC<WordTacToeScreenProps> = ({ words, onComplete, 
           )}
         </div>
       </div>
-
-      {result && (
-        <div className="wtt__celebration" aria-live="polite">
-          <span className="wtt__celebration-text">
-            {result === "win" ? <><GoldStar /> {resultText} <GoldStar /></> : resultText}
-          </span>
-          <button className="wtt__continue-btn" onClick={handleContinue} aria-label="Continue">
-            <img src={continueQuestBtn} alt="Continue" draggable={false} />
-          </button>
-        </div>
-      )}
 
       {result && result !== "lose" && !activityFlashDismissed && (
         <MilestoneCelebration tier="activity" onDone={() => setActivityFlashDismissed(true)} />

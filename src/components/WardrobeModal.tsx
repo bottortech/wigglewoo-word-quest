@@ -13,7 +13,8 @@ import {
   getActiveSkinId,
   setActiveSkin,
 } from "../game/skins";
-import { playWardrobeIntroPhrase, playWardrobeLockedPhrase } from "../audio/SoundEffects";
+import { playWardrobeIntroPhrase, playWardrobeLockedPhrase, playCharacterEquipped } from "../audio/SoundEffects";
+import { Sparkles } from "./celebration/CelebrationKit";
 import "../styles/wardrobe.css";
 
 // Default WiggleWoo thumbnail (bundled import)
@@ -140,6 +141,51 @@ const WardrobeModal: React.FC<WardrobeModalProps> = ({
     }, 300);
   }, [activeSkin, onSkinChanged, skins]);
 
+  // ---- "Use This Character!" — equip with a short reward moment ----
+  // Equips immediately (same calls as handleSelect, so the whole game picks
+  // up the new character right away), then plays a ~1.5s celebration in
+  // place: the character grows + bounces inside a glow with sparkles, a
+  // chime + "Hooray!", and a "Character Equipped!" message in the action
+  // row. Reduced motion (app setting or OS) collapses the animation via the
+  // global rule in accessibility.css; the message and sound still play.
+  const [equipCelebration, setEquipCelebration] = useState(0);
+  const equipTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+
+  const handleEquip = useCallback((skinId: string) => {
+    if (skinId === activeSkin) return;
+    if (!skins.find((s) => s.skinId === skinId)?.unlocked) return;
+    // Saved right away (getActiveSkinId() everywhere now returns it)...
+    setActiveSkin(skinId);
+    setActiveSkinLocal(skinId);
+    playCharacterEquipped();
+    setEquipCelebration((n) => n + 1);
+    if (equipTimerRef.current) clearTimeout(equipTimerRef.current);
+    // ...but the app-wide refresh (onSkinChanged remounts the whole quest
+    // map behind this modal) waits until the celebration has played: that
+    // remount blocks the main thread long enough to freeze the animation
+    // if it lands in the same frame. The map is hidden behind the modal
+    // meanwhile, so the kid sees the new character the moment it closes.
+    equipTimerRef.current = setTimeout(() => {
+      equipTimerRef.current = null;
+      setEquipCelebration(0);
+      onSkinChanged();
+    }, 1500);
+  }, [activeSkin, onSkinChanged, skins]);
+  const celebratingEquip = equipCelebration > 0;
+
+  // Closing mid-celebration: apply the app-wide refresh now instead of
+  // waiting out the timer, so the map never shows the old character.
+  const handleClose = useCallback(() => {
+    if (equipTimerRef.current) {
+      clearTimeout(equipTimerRef.current);
+      equipTimerRef.current = null;
+      setEquipCelebration(0);
+      onSkinChanged();
+    }
+    onClose();
+  }, [onClose, onSkinChanged]);
+
   // ---- Carousel: one big character at a time, swipe or arrows to browse.
   // Kiosk (requireContinue): whichever is showing is provisionally equipped
   // — handleSelect fires on every browse step, unchanged from before. Every
@@ -178,14 +224,14 @@ const WardrobeModal: React.FC<WardrobeModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="wardrobe-backdrop" onClick={requireContinue ? undefined : onClose}>
+    <div className="wardrobe-backdrop" onClick={requireContinue ? undefined : handleClose}>
       <div className="wardrobe-modal" onClick={(e) => e.stopPropagation()}>
         <div className="wardrobe-header">
           <h2 className="wardrobe-title">
             {requireContinue ? "Choose Your WiggleWoo!" : "WiggleWoo's Wardrobe"}
           </h2>
           {!requireContinue && (
-            <button className="wardrobe-close" onClick={onClose} aria-label="Close wardrobe">
+            <button className="wardrobe-close" onClick={handleClose} aria-label="Close wardrobe">
               &times;
             </button>
           )}
@@ -213,11 +259,17 @@ const WardrobeModal: React.FC<WardrobeModalProps> = ({
             onPointerDown={handleSwipeStart}
             onPointerUp={handleSwipeEnd}
           >
-            <div className="wardrobe-carousel__img-wrap">
+            <div className={`wardrobe-carousel__img-wrap${celebratingEquip ? " wardrobe-carousel__img-wrap--equip" : ""}`}>
+              {celebratingEquip && (
+                <div className="wardrobe-equip-fx" key={equipCelebration} aria-hidden="true">
+                  <Sparkles count={14} seed={equipCelebration * 17 + 5} top={0} height={90} />
+                </div>
+              )}
               <img
                 src={displayedSkin.thumbnailPath}
                 alt={displayedSkin.label}
-                className={`wardrobe-carousel__img ${transitioning ? "wardrobe-preview__img--spin" : ""} ${!displayedSkin.unlocked ? "wardrobe-carousel__img--locked" : ""}`}
+                key={celebratingEquip ? `equip-${equipCelebration}` : "img"}
+                className={`wardrobe-carousel__img ${transitioning ? "wardrobe-preview__img--spin" : ""} ${!displayedSkin.unlocked ? "wardrobe-carousel__img--locked" : ""} ${celebratingEquip ? "wardrobe-carousel__img--equip" : ""}`}
                 draggable={false}
               />
               {!displayedSkin.unlocked && (
@@ -245,6 +297,14 @@ const WardrobeModal: React.FC<WardrobeModalProps> = ({
                   <span className="wardrobe-carousel__status wardrobe-carousel__status--locked">
                     🔒 Complete {displayedSkin.roomName} <ReadAlongText clip="wardrobe-locked" text="Discovery Room to unlock" />
                   </span>
+                ) : displayedSkin.skinId === activeSkin && celebratingEquip ? (
+                  <span
+                    className="wardrobe-carousel__equipped-msg"
+                    key={`msg-${equipCelebration}`}
+                    role="status"
+                  >
+                    ✨ Character Equipped! ✨
+                  </span>
                 ) : displayedSkin.skinId === activeSkin ? (
                   <span className="wardrobe-carousel__status wardrobe-carousel__status--equipped">
                     ✓ Equipped
@@ -253,7 +313,7 @@ const WardrobeModal: React.FC<WardrobeModalProps> = ({
                   <button
                     type="button"
                     className="wardrobe-carousel__equip-btn"
-                    onClick={() => handleSelect(displayedSkin.skinId)}
+                    onClick={() => handleEquip(displayedSkin.skinId)}
                   >
                     Use This Character!
                   </button>

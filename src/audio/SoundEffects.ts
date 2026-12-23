@@ -270,6 +270,43 @@ export function playWardrobeLockedPhrase(): void {
   play("phrase", WARDROBE_LOCKED_PHRASE, 0.35);
 }
 
+// ---- Character equipped: sparkle chime + "Hooray!" ----
+let chimeCtx: AudioContext | null = null;
+
+/** Short rising three-note sparkle, synthesized (no audio file needed).
+ *  Must be called from a tap handler so iOS lets the AudioContext start. */
+function playSparkleChime(): void {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    chimeCtx ??= new Ctx();
+    const ctx = chimeCtx;
+    if (ctx.state === "suspended") void ctx.resume();
+    const t0 = ctx.currentTime + 0.02;
+    [1046.5, 1318.5, 1568.0, 2093.0].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      const start = t0 + i * 0.09;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.09, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.5);
+    });
+  } catch {
+    // Audio is a nicety here — never let it break equipping.
+  }
+}
+
+/** Celebration sound for "Use This Character!" — chime, then "Hooray!". */
+export function playCharacterEquipped(): void {
+  playSparkleChime();
+  play("phrase", phraseUrl("hooray"), 0.35);
+}
+
 // =============================================
 // Event VOs — specific moment narrations
 // Slugs map 1:1 to files in /assets/audio/events/
@@ -284,6 +321,7 @@ export type EventSlug =
   // "activity"/"room" tiers, which are embedded inside screens that already
   // manage their own audio.
   | "celebrate-milestone-trophy" | "celebrate-milestone-unlock"
+  | "celebrate-milestone-trophy-half" // halfway (phase 1, after word 8) trophy — its own line, not the full-trophy one
   | "celebrate-milestone-quest-unlock"
   // Wrong / feedback
   | "wrong-gentle" | "wrong-almost" | "wrong-hint"
@@ -336,6 +374,7 @@ const ADDITIONAL_LINES = new Set<EventSlug>([
  */
 const EVENT_FALLBACK_PHRASE: Partial<Record<EventSlug, string>> = {
   "celebrate-milestone-trophy": "amazing",
+  "celebrate-milestone-trophy-half": "amazing",
   "celebrate-milestone-unlock": "lets-explore",
   "celebrate-milestone-quest-unlock": "time-for-a-new-challenge",
   "word-tac-toe-win": "you-did-it",

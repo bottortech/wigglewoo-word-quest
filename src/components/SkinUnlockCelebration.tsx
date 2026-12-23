@@ -7,10 +7,11 @@
 import ReadAlongText from "./ReadAlongText";
 import React, { useState, useEffect } from "react";
 import { SKIN_REGISTRY, setActiveSkin } from "../game/skins";
-import { playEvent } from "../audio/SoundEffects";
+import { playEvent, playCharacterEquipped } from "../audio/SoundEffects";
 import defaultHero from "../assets/wiggle_woo_hero_stance.png";
 import { RayBurst, Sparkles, StarConfetti } from "./celebration/CelebrationKit";
 import "../styles/skin-unlock.css";
+import "../styles/wardrobe.css"; // shared equip-celebration styles
 
 interface SkinUnlockCelebrationProps {
   skinId: string;
@@ -40,9 +41,17 @@ const SkinUnlockCelebration: React.FC<SkinUnlockCelebrationProps> = ({
     };
   }, []);
 
+  // "Try It On!" equips right away (the rest of the game picks it up at
+  // once), then plays the same short equip celebration as the wardrobe's
+  // "Use This Character!" — bounce + glow + sparkles + chime, with a
+  // "Character Equipped!" message in place of the buttons — before closing.
+  const [equipping, setEquipping] = useState(false);
   const handleTryItOn = () => {
+    if (equipping) return;
     setActiveSkin(skinId);
-    onTryItOn();
+    playCharacterEquipped();
+    setEquipping(true);
+    setTimeout(onTryItOn, 1500);
   };
 
   return (
@@ -55,11 +64,16 @@ const SkinUnlockCelebration: React.FC<SkinUnlockCelebrationProps> = ({
       {/* Centered content stack */}
       <div className="skin-unlock__stack">
         {/* Character */}
-        <div className="skin-unlock__character">
+        <div className={`skin-unlock__character${equipping ? " wardrobe-carousel__img-wrap--equip" : ""}`}>
+          {equipping && (
+            <div className="wardrobe-equip-fx" aria-hidden="true">
+              <Sparkles count={14} seed={71} top={0} height={90} />
+            </div>
+          )}
           <img
             src={skinImg}
             alt={skinLabel}
-            className="skin-unlock__character-img"
+            className={`skin-unlock__character-img${equipping ? " wardrobe-carousel__img--equip" : ""}`}
             draggable={false}
           />
         </div>
@@ -71,7 +85,11 @@ const SkinUnlockCelebration: React.FC<SkinUnlockCelebrationProps> = ({
         <p className="skin-unlock__skin-name">{skinLabel}</p>
 
         {/* Buttons */}
-        {showButtons && (
+        {equipping ? (
+          <div className="skin-unlock__buttons">
+            <span className="wardrobe-carousel__equipped-msg" role="status">✨ Character Equipped! ✨</span>
+          </div>
+        ) : showButtons && (
           <div className="skin-unlock__buttons">
             <button className="skin-unlock__btn skin-unlock__btn--primary" onClick={handleTryItOn}>
               Try It On!

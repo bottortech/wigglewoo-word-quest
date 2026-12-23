@@ -278,3 +278,15 @@
   .skin-unlock__btn--primary { padding: 10px 40px; }
   .skin-unlock__btn--secondary { padding: 7px 28px; }
 }
+
+/* Shared fade-out for reward screens built on this look that auto-dismiss
+   (e.g. ChallengeModeUnlock). */
+.skin-unlock--fading {
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  pointer-events: none;
+}
+
+.challenge-unlock {
+  cursor: pointer;
+}

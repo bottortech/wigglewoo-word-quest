@@ -15,13 +15,10 @@
 // else is playing audio at that exact transition moment.
 // =============================================
 
-import ReadAlongText from "./ReadAlongText";
 import { useState, useEffect, useRef } from "react";
 import { playEvent, type EventSlug } from "../audio/SoundEffects";
 import { CELEBRATION_TIERS, type CelebrationTier } from "../game/celebrationVariants";
-import { RayBurst, Sparkles, StarConfetti, celebrationMascot } from "./celebration/CelebrationKit";
-import wigglewooJumping from "../assets/jumping pose.png";
-import trophyImg from "../assets/trophy.png";
+import { Sparkles, StarConfetti } from "./celebration/CelebrationKit";
 import "../styles/milestone-celebration.css";
 
 interface MilestoneCelebrationProps {
@@ -57,11 +54,6 @@ const MilestoneCelebration: React.FC<MilestoneCelebrationProps> = ({ tier, onDon
   const [visible, setVisible] = useState(true);
   const [variantIndex] = useState(() => pickVariantIndex(tier, config.variants.length));
   const variant = config.variants[variantIndex];
-  // The Professor appears in whatever outfit the kid is wearing.
-  const [mascot] = useState(() => celebrationMascot(variant.mascot));
-  // "jumping pose.png" has a white background; multiply drops it out
-  // against the light golden backdrop. Outfit art is already transparent.
-  const mascotNeedsMultiply = !mascot.isOutfit && mascot.src === wigglewooJumping;
   const isFull = FULL_RAY_TIERS.has(tier);
 
   useEffect(() => {
@@ -88,29 +80,20 @@ const MilestoneCelebration: React.FC<MilestoneCelebrationProps> = ({ tier, onDon
     return () => clearTimeout(timer);
   }, [config.durationMs]);
 
+  // No dimmed backdrop, headline card, or pop-up mascot — the celebration
+  // plays *on top of the live screen* as sparkles + confetti only, so the
+  // gameplay stays visible. The headline is kept for screen readers only.
+  // Timing, sound (eventSlug) and onDone behavior are unchanged, so every
+  // caller's progression flow is exactly as before.
   return (
     <div
       className={`milestone-celebration milestone-celebration--${tier} ${visible ? "" : "milestone-celebration--fading"}`}
       onClick={handleDismiss}
-      role="dialog"
+      role="status"
       aria-label={variant.headline}
     >
-      <RayBurst strength={isFull ? "full" : "soft"} y="44%" />
-      <Sparkles count={isFull ? 16 : 10} seed={41} />
+      <Sparkles count={isFull ? 22 : 12} seed={41} />
       <StarConfetti count={Math.min(config.confettiCount, MAX_CONFETTI)} seed={43} />
-      <div className="milestone-celebration__hero">
-        {tier === "trophy" && (
-          <img src={trophyImg} alt="" className="milestone-celebration__trophy" draggable={false} />
-        )}
-        <img
-          src={mascot.src}
-          alt=""
-          className={`milestone-celebration__mascot${mascotNeedsMultiply ? " milestone-celebration__mascot--multiply" : ""}`}
-          draggable={false}
-        />
-      </div>
-      <h2 className="milestone-celebration__headline">{variant.headline}</h2>
-      {variant.subtext && <p className="milestone-celebration__subtext"><ReadAlongText clip="discover-complete" text={variant.subtext} /></p>}
     </div>
   );
 };

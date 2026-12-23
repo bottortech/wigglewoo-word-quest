@@ -3242,3 +3242,27 @@
   }
 }
 
+
+/* ══════════════════════════════════════════════════════════
+   PHONE LANDSCAPE (max-height:500px) — keep .discovery-preview-row clear
+   of .badges-btn on notched / Dynamic Island iPhones.
+   Real iPhones in landscape report safe-area-inset-right ≈ 47–62px, which
+   pushes .badges-btn (right: max(12px, inset) + 120px) up to ~50px further
+   left than a desktop browser shows. The centered room row doesn't move
+   with it, so the pill landed on top of the last room icon (≈24px overlap
+   at 852×393). Instead of a fixed offset, the row's center is capped so
+   its right edge always stops ≥14px before the pill's worst-case (90px)
+   left edge. Where there's already room (no notch, or wider phones) the
+   min() keeps it at the original 50% — no visible change there. Size/gap
+   terms mirror the base .discovery-preview / .discovery-preview-row rules. */
+@media (max-height: 500px) {
+  .discovery-preview-row {
+    left: min(
+      50%,
+      calc(
+        100% - max(12px, env(safe-area-inset-right)) - 120px - 90px - 14px
+        - (5 * clamp(46px, calc(68px * var(--umin)), 68px) + 4 * calc(14px * var(--umin))) / 2
+      )
+    );
+  }
+}

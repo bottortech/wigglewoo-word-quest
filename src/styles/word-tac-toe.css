@@ -411,26 +411,36 @@
 
 /* ---- Celebration ---- */
 
-.wtt__celebration {
-  position: absolute;
-  inset: 0;
+/* Game-over result — lives inside .wtt__panel (no full-screen overlay),
+   mirroring the versus screen's side-panel result. The board stays fully
+   visible, with the completed line highlighted via .wtt__cell--win. */
+.wtt__panel-result {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: calc(24px * var(--u));
-  background: radial-gradient(ellipse at center, rgba(255, 220, 100, 0.45) 0%, rgba(255, 241, 220, 0.9) 70%);
-  z-index: 25;
-  animation: wtt-fade-in 0.3s ease-out;
+  gap: calc(12px * var(--uv));
+  animation: wtt-panel-pop 0.25s ease-out;
 }
 
-.wtt__celebration-text {
-  font-size: calc(32px * var(--u));
+.wtt__panel-result-mascot {
+  width: calc(100px * var(--u));
+  height: auto;
+  filter: drop-shadow(0 calc(4px * var(--u)) calc(10px * var(--u)) rgba(0, 0, 0, 0.22));
+  animation: wtt-cta-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.wtt__panel-result-name {
+  font-size: calc(22px * var(--u));
   font-weight: 900;
   color: #3E2723;
-  text-shadow: 0 calc(2px * var(--u)) 0 rgba(255, 255, 255, 0.6);
   text-align: center;
-  padding: 0 calc(20px * var(--u));
+  line-height: 1.2;
+}
+
+.wtt__cell--win {
+  background: rgba(255, 224, 138, 0.75) !important;
+  border-style: solid !important;
+  border-color: #E07A00 !important;
 }
 
 .wtt__continue-btn {
@@ -439,6 +449,7 @@
   padding: 0;
   cursor: pointer;
   animation: wtt-cta-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s both;
+  max-width: 100%;
   filter: drop-shadow(0 calc(4px * var(--u)) calc(10px * var(--u)) rgba(0, 0, 0, 0.3));
   transition: transform 0.15s ease;
 }

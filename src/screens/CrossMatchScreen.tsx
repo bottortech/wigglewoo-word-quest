@@ -8,7 +8,6 @@
 // a gentle shake; correct matches lock in. All 4 → short celebration, exit.
 // =============================================
 
-import ReadAlongText from "../components/ReadAlongText";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CvcWord } from "../game/types";
 import {
@@ -20,7 +19,6 @@ import continueQuestBtn from "../assets/cont_quest.png";
 import { getActiveSkinAssets } from "../game/skins";
 import MilestoneCelebration from "../components/MilestoneCelebration";
 import "../styles/cross-match.css";
-import { GoldStar } from "../components/celebration/CelebrationKit";
 
 type WigglewooReaction = "idle" | "watching" | "happy" | "encourage" | "celebrate";
 
@@ -469,12 +467,9 @@ const CrossMatchScreen: React.FC<CrossMatchScreenProps> = ({ words, onComplete }
         />
       </div>
 
-      {showCelebration && (
-        <div className="cross-match__celebration" aria-live="polite">
-          <span className="cross-match__celebration-text"><GoldStar /> <ReadAlongText clip="cross-match-complete" text="All matched up!" /> <GoldStar /></span>
-        </div>
-      )}
-
+      {/* Completion is celebrated in-scene: WiggleWoo's celebrate jump, the
+          sub monitor's celebration phrase, and the sparkle burst below — no
+          full-screen dimmed banner. */}
       {showCelebration && !activityFlashDismissed && (
         <MilestoneCelebration tier="activity" onDone={() => setActivityFlashDismissed(true)} />
       )}
