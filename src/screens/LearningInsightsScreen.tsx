@@ -14,6 +14,7 @@ import type { LetterTraceSummary } from "../game/traceAnalytics";
 import { loadSettings, updateSetting, applySettingsToDOM } from "../game/settings";
 import type { AppSettings } from "../game/settings";
 import { backgroundMusic } from "../audio/BackgroundMusic";
+import PrivacyPolicyPanel from "../components/PrivacyPolicyPanel";
 import "../styles/insights.css";
 
 interface LearningInsightsScreenProps {
@@ -34,6 +35,7 @@ const LearningInsightsScreen: React.FC<LearningInsightsScreenProps> = ({ onClose
   const [tab, setTab] = useState<Tab>("reading");
   const [resetKey, setResetKey] = useState(0);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
 
   const summary: OverallSummary = useMemo(() => getOverallSummary(), [resetKey]);
@@ -246,11 +248,11 @@ const LearningInsightsScreen: React.FC<LearningInsightsScreenProps> = ({ onClose
             <div className="insights-reset">
               {!showResetConfirm ? (
                 <button className="insights-btn insights-btn--danger" onClick={() => setShowResetConfirm(true)}>
-                  Reset All Data
+                  Reset Learning Data
                 </button>
               ) : (
                 <div className="insights-reset-confirm">
-                  <p>This will erase all learning data. Are you sure?</p>
+                  <p>This will erase the learning progress shown on this dashboard. Game progress and unlocks are kept. Are you sure?</p>
                   <button className="insights-btn insights-btn--danger" onClick={handleReset}>Yes, Reset</button>
                   <button className="insights-btn insights-btn--secondary" onClick={() => setShowResetConfirm(false)}>Cancel</button>
                 </div>
@@ -259,15 +261,13 @@ const LearningInsightsScreen: React.FC<LearningInsightsScreenProps> = ({ onClose
 
             {/* Privacy policy — required for Apple Kids Category */}
             <div className="insights-reset" style={{ marginTop: 20 }}>
-              <a
-                href="/privacy.html"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 className="insights-btn insights-btn--secondary"
-                style={{ display: "inline-block", textDecoration: "none" }}
+                onClick={() => setShowPrivacy(true)}
               >
                 Privacy Policy
-              </a>
+              </button>
               <p style={{ fontSize: 11, color: "#8D6E63", marginTop: 4 }}>
                 What data the app stores (everything stays on this device)
               </p>
@@ -373,6 +373,7 @@ const LearningInsightsScreen: React.FC<LearningInsightsScreenProps> = ({ onClose
           </div>
         )}
       </div>
+      {showPrivacy && <PrivacyPolicyPanel onClose={() => setShowPrivacy(false)} />}
     </div>
   );
 };

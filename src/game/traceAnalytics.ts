@@ -1,5 +1,6 @@
 // traceAnalytics.ts — Per-letter handwriting trace analytics
-// Client-only (localStorage). Structured for future backend sync.
+// Client-only (localStorage). Never leaves the device — no device or personal
+// identifiers are recorded; the Parent Dashboard reads it locally.
 // All events are appended; summaries are derived at read-time.
 
 const TRACE_KEY = "ww_trace_analytics";
@@ -21,7 +22,6 @@ export interface LetterTraceEvent {
   completionPct:        number;         // 0 or 100 (per-letter; finer granularity in future)
   timeSpentMs:          number;         // ms from letter shown to completion or exit
   hintUsed:             boolean;        // true when skip/back was used instead of tracing
-  device:               string;         // navigator.platform (e.g. "iPhone", "MacIntel")
 }
 
 export interface LetterTraceSummary {

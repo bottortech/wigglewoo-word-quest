@@ -40,44 +40,62 @@
   line-height: 1.5;
 }
 
-.parent-gate__hold-area {
-  margin-bottom: 16px;
+.parent-gate__question {
+  display: block;
+  margin-top: 6px;
+  font-size: 17px;
+  color: #2a2a2a;
 }
 
-.parent-gate__btn {
-  width: 100%;
-  padding: 14px;
-  font-size: 16px;
+.parent-gate__entry {
+  min-height: 34px;
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #357abd;
+}
+
+.parent-gate__entry--wrong {
+  font-size: 14px;
+  letter-spacing: 0;
+  color: #c0392b;
+  line-height: 34px;
+}
+
+.parent-gate__keypad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.parent-gate__key {
+  padding: 10px 0;
+  font-size: 20px;
   font-weight: 700;
   color: #fff;
   background: linear-gradient(135deg, #4a90d9, #357abd);
   border: none;
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
-  transition: transform 0.1s;
+  touch-action: manipulation;
 }
 
-.parent-gate__btn--holding {
-  transform: scale(0.97);
-  background: linear-gradient(135deg, #357abd, #2a6aaa);
+.parent-gate__key:active {
+  transform: scale(0.95);
 }
 
-.parent-gate__progress-track {
-  height: 6px;
-  background: #e0ddd5;
-  border-radius: 3px;
-  margin-top: 10px;
-  overflow: hidden;
+.parent-gate__actions {
+  display: flex;
+  justify-content: space-between;
 }
 
-.parent-gate__progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #4a90d9, #2ecc71);
-  border-radius: 3px;
-  transition: width 0.03s linear;
+.parent-gate__cancel:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .parent-gate__cancel {
@@ -715,4 +733,95 @@
 .insights-letter-card__count {
   font-size: 10px;
   color: #9e9e9e;
+}
+
+/* ---- In-app Privacy Policy panel (Parent Dashboard) ---- */
+.privacy-panel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.privacy-panel {
+  background: #fffdf5;
+  border-radius: 20px;
+  width: min(720px, 92%);
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  overflow: hidden;
+}
+
+.privacy-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #e0ddd5;
+}
+
+.privacy-panel__title {
+  margin: 0;
+  font-size: 20px;
+  color: #3E2723;
+}
+
+.privacy-panel__body {
+  padding: 8px 24px 24px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  color: #3E2723;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.privacy-panel__body h3 {
+  margin: 18px 0 4px;
+  font-size: 16px;
+  color: #E65100;
+}
+
+.privacy-panel__body ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.privacy-panel__meta {
+  color: #8D6E63;
+  font-size: 13px;
+}
+
+.privacy-panel__done {
+  padding: 8px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #4a90d9, #357abd);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.privacy-panel__body p {
+  margin: 8px 0;
+}
+
+/* Landscape phones (~393pt tall): keep the gate well inside the screen. */
+@media (max-height: 500px) {
+  .parent-gate { padding: 16px 22px 10px; }
+  .parent-gate__title { font-size: 17px; margin-bottom: 4px; }
+  .parent-gate__text { margin-bottom: 6px; font-size: 13px; }
+  .parent-gate__question { font-size: 16px; margin-top: 2px; }
+  .parent-gate__entry { min-height: 28px; margin-bottom: 6px; font-size: 20px; }
+  .parent-gate__entry--wrong { line-height: 28px; }
+  .parent-gate__keypad { gap: 6px; margin-bottom: 4px; }
+  .parent-gate__key { padding: 8px 0; font-size: 18px; }
+  .privacy-panel { max-height: 94%; }
+  .privacy-panel__header { padding: 8px 16px; }
 }

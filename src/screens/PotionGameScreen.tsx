@@ -511,7 +511,6 @@ const PotionGameScreen: React.FC<PotionGameScreenProps> = ({
       completionPct:        completed ? 100 : 0,
       timeSpentMs:          Date.now() - letterStartTimeRef.current,
       hintUsed,
-      device:               navigator.platform || "unknown",
     });
   }, [traceSequence, currentWord.word, lessonIndex, quest.id]);
 
